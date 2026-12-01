@@ -15,3 +15,10 @@ prototipo/_teste/
 # banco local de teste da API
 servidor/config.php
 servidor/dados-local.db
+
+# Dados pessoais de alunos (nomes, rostos, planilhas e copias de seguranca): NUNCA publicar
+dados-privados/
+*.xlsx
+*.xls
+*.csv
+the-way-copia-*.json

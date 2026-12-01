@@ -59,7 +59,7 @@ window.Testes = (function () {
       $('#t-zerar', m).onclick = async () => {
         if (!(await App.confirmar('Apagar os dados de demonstração deste aparelho (agendamentos, pagamentos simulados, experimentais, rostos e fotos)?', 'Apagar'))) return;
         ['agendados', 'pagos', 'checkinHoje', 'aulasExtras', 'experimentais', 'rostos', 'presencas', 'faltas', 'mostrarPrecos'].forEach((k) => { try { localStorage.removeItem('tw:' + k); } catch (e) { } });
-        if (window.Galeria) await Galeria.limpar().catch(() => {});
+        if (window.Galeria && !Alunos.real()) await Galeria.limpar().catch(() => {}); // com alunos reais, as fotos ficam
         fechar(); App.render(); toast('Demonstração zerada ✓');
       };
       // dados
@@ -134,13 +134,14 @@ window.Testes = (function () {
     { modulo: 'Unidades', nome: 'Cada unidade tem “Como chegar” no Google Maps', async fn(h) {
       await h.ir('#/site/unidades', 'Unidades');
       const links = $$('#unidades .unit-actions a.btn-primary'); await h.ver('#unidades .unit-actions a', 'botões Como chegar');
-      h.ok(links.length >= 3, `Esperava 3 unidades com Como chegar (achei ${links.length})`);
+      const ativas = DB.unidades.filter((u) => u.status === 'ativa').length;
+      h.ok(links.length === ativas, `Esperava ${ativas} unidades com Como chegar (achei ${links.length})`);
       h.ok(links.every((a) => a.href.startsWith('https://www.google.com/maps/dir/')), 'Esperava links de rota do Google Maps'); } },
-    { modulo: 'Horários', nome: 'Filtro por unidade (Hammer BSB)', async fn(h) {
+    { modulo: 'Horários', nome: 'Filtro por unidade (Gladius)', async fn(h) {
       await h.ir('#/site/grade', 'Horários');
-      await h.clicar('#f-unid [data-u="hammer"]', 'Hammer BSB');
+      await h.clicar('#f-unid [data-u="gladius"]', 'Gladius');
       const unidades = $$('#grade-box .slot small').map((s) => s.textContent);
-      h.ok(unidades.length > 0 && unidades.every((u) => u === 'Hammer BSB'), 'Esperava só horários da Hammer BSB');
+      h.ok(unidades.length > 0 && unidades.every((u) => u === 'Gladius Fight Club'), 'Esperava só horários da Gladius');
       await h.clicar('#f-unid [data-u="todas"]', 'Todas as unidades'); } },
     { modulo: 'Horários', nome: 'Filtro só turmas infantis', async fn(h) {
       await h.ir('#/site/grade', 'Horários');
@@ -157,7 +158,7 @@ window.Testes = (function () {
       await h.ir('#/', 'o site'); const antes = store.get('experimentais', []).length;
       await h.clicar('[data-exp]', 'Agendar aula experimental grátis');
       await h.achar('#chat-body'); await h.esperar(1300);
-      for (const [fala, esp] of [['Teste Automático', 900], ['Para mim (adulto)', 900], ['Hammer BSB', 1000]]) { h.passo(`Respondendo ao assistente: “${fala}”`); App.Agente.usuario(fala); await h.esperar(esp); }
+      for (const [fala, esp] of [['Teste Automático', 900], ['Para mim (adulto)', 900], ['Gladius Fight Club', 1000]]) { h.passo(`Respondendo ao assistente: “${fala}”`); App.Agente.usuario(fala); await h.esperar(esp); }
       const op = await h.achar('#chat-quick button'); await h.clicar(op, op.textContent);
       await h.esperar(900); h.passo('Informando o WhatsApp'); App.Agente.usuario('61 90000-0000'); await h.esperar(1100);
       h.ok(/AGENDADA/.test(h.texto('#chat-body')), 'Esperava a confirmação “Aula experimental AGENDADA”');
@@ -244,6 +245,18 @@ window.Testes = (function () {
       await h.clicar('#env-ok', 'confirmar o envio');
       await h.esperarQue(async () => { const l = await Equipe.chamar('tw_sug_listar'); const x = l.find((y) => y.id === s.id); return x && x.situacao === 'Enviada' && x.enviada_por === nome; }, 'a sugestão ficou “Enviada” com nome e hora');
       Sugestoes.fechar(); } },
+    { modulo: 'Unidades', nome: 'Hammer não aparece mais (site, horários e app)', async fn(h) {
+      for (const r of ['#/site/unidades', '#/site/grade', '#/app/agenda', '#/admin/grade', '#/admin/automacoes']) { await h.ir(r, r); h.ok(!/hammer/i.test($('#root').innerText), `Esperava ${r} sem Hammer`); } } },
+    { modulo: 'Alunos', nome: 'Planilha: turmas, unidades, faixas e graus', async fn(h) {
+      h.passo('Lendo linhas de exemplo (nomes fictícios)');
+      const L = (linha, ...c) => ({ linha, celulas: [null, ...c] });
+      const { alunos, avisos } = Planilha.interpretar([L(1, 'ADULTO ', 'GRADUAÇÃO ATUAL'), L(2, 'FULANO  DE TAL (X)', 'FAIXA AZUL', '2 GRAU'), L(3, '  '), L(4, 'KIDS '), L(5, 'CICLANA', 'AMARELA/ PRETO', '4 GRAU'),
+        L(6, 'ADULTO GLADIUS '), L(7, 'BELTRANO', 'FAIXA BRANCA', '0 GRAU'), L(8, 'KIDS GLADIUS'), L(9, 'BELTRANO', 'ROSA', '')]);
+      h.ok(alunos.length === 4, 'Esperava 4 alunos (títulos e linhas vazias não contam)');
+      h.ok(alunos[0].nome === 'Fulano de Tal' && alunos[0].obs === 'X' && alunos[0].grau === 2 && alunos[0].unidade === 'vp', 'Esperava nome, observação, grau e Vicente Pires');
+      h.ok(alunos[1].faixa === 'amarela-preta' && alunos[1].publico === 'infantil', 'Esperava a faixa Amarela/preta no infantil');
+      h.ok(alunos[2].unidade === 'gladius' && alunos[2].grau === 0 && alunos[3].publico === 'infantil', 'Esperava as duas turmas da Gladius');
+      h.ok(alunos[3].faixa === null && avisos.length === 2, 'Esperava aviso de faixa e grau inválidos'); } },
     { modulo: 'Aplicativo', nome: 'App instalável: manifesto e ícones', async fn(h) {
       h.passo('Lendo o manifesto do app'); const man = await (await fetch('manifest.webmanifest', { cache: 'no-store' })).json();
       h.ok(man.icons && man.icons.length >= 2 && man.start_url, 'Esperava manifesto com ícones e página inicial');
@@ -275,7 +288,7 @@ window.Testes = (function () {
     const casos = [...CASOS, ...(facial ? CASOS_FACIAIS : [])].map((c) => ({ ...c, passos: [], status: 'pendente' }));
     // ---- caixa de areia: guarda tudo e bloqueia efeitos externos ----
     const copia = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('tw:')) copia[k] = localStorage.getItem(k); }
-    const alunos = JSON.parse(JSON.stringify(DB.alunos));
+    Alunos.modoTeste(true); // alunos reais ficam guardados; o teste usa os fictícios
     const orig = { open: window.open, confirm: window.confirm, prompt: window.prompt, alert: window.alert, hash: location.hash };
     window.open = () => null; window.confirm = () => true; window.__twSemDialogos = true; window.prompt = () => null; window.alert = () => {};
     let erroAtual = null; const pegaErro = (e) => { erroAtual = (e && (e.message || (e.reason && e.reason.message))) || 'Erro'; };
@@ -306,7 +319,7 @@ window.Testes = (function () {
     window.removeEventListener('error', pegaErro); window.removeEventListener('unhandledrejection', pegaErro);
     Object.keys(localStorage).filter((k) => k.startsWith('tw:') && !(k in copia) && !k.startsWith('tw:registro')).forEach((k) => localStorage.removeItem(k));
     Object.entries(copia).forEach(([k, v]) => { if (k !== 'tw:registro') localStorage.setItem(k, v); });
-    DB.alunos.splice(0, DB.alunos.length, ...alunos);
+    Alunos.modoTeste(false);
     Object.assign(window, { open: orig.open, confirm: orig.confirm, prompt: orig.prompt, alert: orig.alert }); window.__twSemDialogos = false;
     document.body.classList.remove('testando');
     try { App.Agente.toggle(false); } catch (e) { }
@@ -426,7 +439,7 @@ window.Testes = (function () {
     if (!ativo() || e.target.closest('#teste-barra, .modal-bg')) return;
     const el = e.target.closest('button, a, [role=button], input[type=checkbox], select, .slot, .class-item'); if (!el) return;
     const rot = (el.getAttribute('aria-label') || el.innerText || el.title || el.value || el.tagName).replace(/\s+/g, ' ').trim().slice(0, 50);
-    anotar({ tipo: 'clique', msg: rot });
+    anotar({ tipo: 'clique', msg: Alunos.mascarar(rot) });
   };
   function ligarMonitor() {
     document.addEventListener('click', aoClicar, true);

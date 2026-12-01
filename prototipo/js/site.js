@@ -127,8 +127,8 @@ window.Site = (function () {
         <div style="background:var(--blue);color:var(--cream);padding:22px 14px 16px"><div style="font-size:11px;opacity:.8">Olá,</div><b>Aluno</b>
           <div class="belt" style="background:#F5F5F2;margin-top:12px;height:20px"><div class="tarja"><i class="on"></i><i></i><i></i><i></i></div></div>
           <div class="progress" style="margin-top:12px"><div style="width:48%"></div></div><div style="font-size:11px;margin-top:6px">22 de 45 aulas para o 2º grau</div></div>
-        <div style="padding:12px"><div class="class-item" style="padding:10px"><div class="hora" style="font-size:15px;min-width:44px">20:30</div><div class="info"><b style="font-size:13px">Avançado</b><small style="font-size:11px">Hammer BSB</small></div></div>
-        <div class="class-item infantil" style="padding:10px"><div class="hora" style="font-size:15px;min-width:44px">19:15</div><div class="info"><b style="font-size:13px">Infantil</b><small style="font-size:11px">Hammer BSB</small></div></div></div>
+        <div style="padding:12px"><div class="class-item" style="padding:10px"><div class="hora" style="font-size:15px;min-width:44px">20:30</div><div class="info"><b style="font-size:13px">Avançado</b><small style="font-size:11px">Gladius</small></div></div>
+        <div class="class-item infantil" style="padding:10px"><div class="hora" style="font-size:15px;min-width:44px">19:15</div><div class="info"><b style="font-size:13px">Infantil</b><small style="font-size:11px">Gladius</small></div></div></div>
       </a>
     </div></section>
 

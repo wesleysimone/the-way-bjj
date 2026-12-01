@@ -1,5 +1,7 @@
 # Presença por reconhecimento facial
 
+> **v0.6.0:** para usar com alunos reais, siga [ALUNOS-E-RECONHECIMENTO.md](ALUNOS-E-RECONHECIMENTO.md). O que está abaixo explica a tecnologia e o histórico. Onde houver diferença, vale o guia novo.
+
 ## O problema hoje
 O aluno agenda no app → no fim da aula o professor tira **foto da turma** e manda no grupo → alguém confere a foto e dá baixa na presença **à mão** (no BJJ Control fica tudo “Pendente”).
 

@@ -433,3 +433,34 @@ body.route-app .chat-fab, body.route-app .chat { display: none; }
 .hist-foto { width: 220px; flex-shrink: 0; }
 .hist-foto img { width: 100%; border-radius: 10px; }
 @media (max-width: 700px) { .hist-item { flex-direction: column; } .hist-foto { width: 100%; } }
+
+/* ---------- foto da turma: quadrados e "Quem é?" (v0.6) ---------- */
+.ft-aviso { background: #FFF4D6; color: #6b4a00; border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+.ft-zoom { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ft-zoom span { flex: 1; font-size: 13px; }
+.ft-zoom button { width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid var(--app-line); background: #fff; color: var(--app-text); font-size: 22px; font-weight: 800; }
+.ft-rolar { overflow: auto; border-radius: 12px; max-height: 55vh; }
+.ft-foto { position: relative; width: 100%; }
+.ft-foto canvas { display: block; width: 100%; }
+.ft-quadro { position: absolute; padding: 0; background: transparent; border: 2px solid; border-radius: 3px; }
+.ft-quadro::after { content: ""; position: absolute; inset: -5px; } /* área de toque maior que o quadrado */
+.ft-quadro span { position: absolute; left: -2px; bottom: 100%; color: #fff; font-size: 10px; line-height: 1.25; font-weight: 800; padding: 0 3px; white-space: nowrap; border-radius: 3px 3px 0 0; }
+.ft-rosto { width: 48px; height: 48px; border: 2px solid; border-radius: 10px; overflow: hidden; flex-shrink: 0; }
+.ft-rosto canvas, .qe-rosto canvas { width: 100%; height: 100%; display: block; }
+.modal .ft-item .btn { padding: 8px 10px; font-size: 13px; flex-shrink: 0; }
+.qe-topo { display: flex; align-items: center; gap: 14px; }
+.qe-rosto { width: 110px; height: 110px; border-radius: 16px; overflow: hidden; flex-shrink: 0; }
+.qe-x { align-self: flex-start; background: none; border: 0; color: var(--app-text); font-size: 20px; padding: 8px; }
+#qe-sug { margin-top: 12px; }
+.modal #qe-busca { margin: 12px 0 8px; }
+.qe-filtros { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.qe-filtros button { border: 1.5px solid var(--app-line); background: #fff; color: var(--app-text); border-radius: 99px; padding: 7px 12px; font-weight: 700; font-size: 13px; }
+.qe-filtros button.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.qe-lista { max-height: 36vh; overflow-y: auto; border: 1.5px solid var(--app-line); border-radius: 12px; }
+.qe-lista button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: #fff; color: var(--app-text); border: 0; border-bottom: 1px solid var(--app-line); padding: 10px 12px; font-size: 14px; }
+.qe-lista .belt-dot { box-shadow: 0 0 0 1px #9aa5ae; flex-shrink: 0; }
+.qe-lista small { display: block; color: var(--app-muted); }
+.qe-outros { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.al-filtros { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+.al-filtros select { background: var(--ink); color: var(--cream); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; font: inherit; font-size: 14px; }
+.al-nome { background: none; border: 0; color: inherit; font: inherit; font-weight: 700; text-align: left; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }

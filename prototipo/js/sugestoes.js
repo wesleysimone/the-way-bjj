@@ -158,7 +158,7 @@ window.Sugestoes = (function () {
       <label for="n-area">Área</label>
       <select id="n-area">${AREAS.map((a) => `<option ${(r.area || areaDaTela()) === a ? 'selected' : ''}>${a}</option>`).join('')}</select>
       <label for="n-desc">O que você sugere?</label>
-      <textarea id="n-desc" rows="4" maxlength="3000" placeholder="Ex.: incluir horário na terça às 7h na Hammer BSB">${esc(r.descricao || '')}</textarea>
+      <textarea id="n-desc" rows="4" maxlength="3000" placeholder="Ex.: incluir horário na terça às 7h na Gladius">${esc(r.descricao || '')}</textarea>
       <div id="n-parecidas"></div>
       <label for="n-obs">Observações (opcional)</label>
       <textarea id="n-obs" rows="2" maxlength="3000" placeholder="Detalhes, exemplos, prioridade…">${esc(r.observacoes || '')}</textarea>

@@ -13,7 +13,6 @@ window.DB = {
 
   unidades: [
     // "mapa" = texto que o Google Maps procura. Enquanto o endereço não é confirmado, procura pelo nome do local.
-    { id: 'hammer', nome: 'Hammer BSB', insta: '@hammerbsb', endereco: 'Endereço a confirmar', mapa: 'Hammer BSB, Brasília - DF', status: 'ativa' },
     { id: 'gladius', nome: 'Gladius Fight Club', insta: '@gladiusfightclub', endereco: 'Endereço a confirmar', mapa: 'Gladius Fight Club, Brasília - DF', status: 'ativa' },
     { id: 'vp', nome: 'Vicente Pires', insta: '@thewaybjj', endereco: 'St. Hab. Vicente Pires, Módulo 27, 2º andar — Taguatinga/DF', mapa: 'Setor Habitacional Vicente Pires Módulo 27, Taguatinga, Brasília - DF', status: 'ativa', nota: 'Endereço que está no Linktree' },
     { id: 'samambaia', nome: 'THE WAY Samambaia', insta: '@thewaybjj', endereco: 'Sede própria — em construção', status: 'em-breve' }
@@ -22,28 +21,15 @@ window.DB = {
   // Grade de exemplo, montada a partir do app atual (quarta-feira) e do post "Grade The Way".
   // dia: 1=segunda ... 6=sábado
   grade: [
-    { dia: 1, hora: '06:00', turma: 'Intermediário', nivel: 'adulto', unidade: 'hammer' },
-    { dia: 1, hora: '16:30', turma: 'Drill / Livre', nivel: 'adulto', unidade: 'hammer' },
-    { dia: 1, hora: '19:15', turma: 'Infantil', nivel: 'infantil', unidade: 'hammer' },
-    { dia: 1, hora: '20:30', turma: 'Avançado', nivel: 'adulto', unidade: 'hammer' },
-    { dia: 2, hora: '06:00', turma: 'No-Gi', nivel: 'adulto', unidade: 'hammer' },
     { dia: 2, hora: '12:00', turma: 'Treino Livre', nivel: 'adulto', unidade: 'gladius' },
     { dia: 2, hora: '19:15', turma: 'Iniciante', nivel: 'adulto', unidade: 'gladius' },
     { dia: 2, hora: '20:30', turma: 'Avançado', nivel: 'adulto', unidade: 'gladius' },
-    { dia: 3, hora: '06:00', turma: 'Treino da Madrugada', nivel: 'adulto', unidade: 'hammer' },
-    { dia: 3, hora: '12:00', turma: 'Open Mat', nivel: 'adulto', unidade: 'hammer' },
-    { dia: 3, hora: '16:30', turma: 'Livre / Drill', nivel: 'adulto', unidade: 'hammer' },
-    { dia: 3, hora: '19:15', turma: 'Infantil', nivel: 'infantil', unidade: 'hammer' },
-    { dia: 3, hora: '20:30', turma: 'Avançado', nivel: 'adulto', unidade: 'hammer' },
-    { dia: 4, hora: '06:00', turma: 'No-Gi', nivel: 'adulto', unidade: 'hammer' },
     { dia: 4, hora: '16:30', turma: 'Treino Livre', nivel: 'adulto', unidade: 'vp' },
     { dia: 4, hora: '19:15', turma: 'Iniciante', nivel: 'adulto', unidade: 'vp' },
     { dia: 4, hora: '20:30', turma: 'Avançado', nivel: 'adulto', unidade: 'vp' },
-    { dia: 5, hora: '06:00', turma: 'Intermediário', nivel: 'adulto', unidade: 'hammer' },
     { dia: 5, hora: '12:00', turma: 'Open Mat', nivel: 'adulto', unidade: 'gladius' },
     { dia: 5, hora: '19:15', turma: 'Infantil', nivel: 'infantil', unidade: 'gladius' },
-    { dia: 5, hora: '20:30', turma: 'Avançado', nivel: 'adulto', unidade: 'gladius' },
-    { dia: 6, hora: '10:00', turma: 'Open Mat', nivel: 'adulto', unidade: 'hammer' }
+    { dia: 5, hora: '20:30', turma: 'Avançado', nivel: 'adulto', unidade: 'gladius' }
   ],
 
   planos: [
@@ -85,7 +71,10 @@ window.DB = {
       { id: 'amarela', nome: 'Amarela', cor: '#F2C230', texto: '#111' },
       { id: 'laranja', nome: 'Laranja', cor: '#EE7A22', texto: '#111' },
       { id: 'verde', nome: 'Verde', cor: '#2E9150', texto: '#fff' }
-    ]
+    ],
+    // infantis com listra (ex.: "AMARELA/PRETO" na planilha)
+    infantilMista: [['cinza', 'Cinza', '#8A8F96'], ['amarela', 'Amarela', '#F2C230'], ['laranja', 'Laranja', '#EE7A22'], ['verde', 'Verde', '#2E9150']].flatMap(([id, nome, cor]) =>
+      [['branca', 'branca', '#F5F5F2'], ['preta', 'preta', '#111']].map(([id2, nome2, cor2]) => ({ id: `${id}-${id2}`, nome: `${nome}/${nome2}`, cor: `linear-gradient(${cor} 0 35%, ${cor2} 35% 65%, ${cor} 65%)`, texto: '#fff' })))
   },
 
   // Regra de graduação (o professor ajusta no painel). App atual: 22 feitas + 23 faltando = 45 aulas por grau.
@@ -96,7 +85,7 @@ window.DB = {
     nome: 'Aluno Demonstração',
     apelido: 'Aluno',
     faixa: 'branca', grau: 1, aulasNoGrau: 22,
-    unidade: 'hammer',
+    unidade: 'vp',
     desde: '2026-03-17',
     dependentes: [{ nome: 'Filho(a) Demonstração', faixa: 'cinza', grau: 2 }],
     composicao: [['Você — plano Adulto', 150], ['Filho(a) Demonstração — filho de aluno', 100]]
@@ -121,26 +110,26 @@ window.DB = {
 
   // Alunos fictícios para o painel do professor
   alunos: [
-    ['Ana Beatriz Souza', 'azul', 2, 41, 'em-dia', 'hammer'],
-    ['Bruno Henrique Lima', 'branca', 4, 44, 'em-dia', 'hammer'],
+    ['Ana Beatriz Souza', 'azul', 2, 41, 'em-dia', 'vp'],
+    ['Breno Exemplo Lima', 'branca', 4, 44, 'em-dia', 'vp'],
     ['Carlos Eduardo Reis', 'roxa', 1, 12, 'atrasado', 'gladius'],
     ['Daniela Ferreira', 'branca', 2, 30, 'em-dia', 'vp'],
-    ['Eduardo Matos', 'azul', 0, 8, 'em-dia', 'hammer'],
+    ['Eduardo Matos', 'azul', 0, 8, 'em-dia', 'vp'],
     ['Fernanda Rocha', 'branca', 3, 45, 'em-dia', 'gladius'],
-    ['Gabriel Nunes', 'branca', 0, 5, 'experimental', 'hammer'],
-    ['Helena Castro', 'marrom', 2, 20, 'em-dia', 'hammer'],
+    ['Gabriel Nunes', 'branca', 0, 5, 'experimental', 'vp'],
+    ['Helena Castro', 'marrom', 2, 20, 'em-dia', 'vp'],
     ['Igor Almeida', 'azul', 3, 39, 'atrasado', 'vp'],
-    ['João Pedro Silva', 'branca', 1, 22, 'em-dia', 'hammer'],
+    ['João Pedro Silva', 'branca', 1, 22, 'em-dia', 'vp'],
     ['Larissa Monteiro', 'branca', 4, 46, 'em-dia', 'gladius'],
-    ['Marcos Vinícius', 'preta', 1, 3, 'em-dia', 'hammer'],
+    ['Marcos Vinícius', 'preta', 1, 3, 'em-dia', 'vp'],
     ['Natália Gomes', 'branca', 0, 14, 'em-dia', 'vp'],
     ['Otávio Ribeiro', 'azul', 1, 27, 'em-dia', 'gladius'],
-    ['Paula Cristina', 'roxa', 3, 33, 'em-dia', 'hammer'],
-    ['Rafael Teixeira', 'branca', 2, 18, 'atrasado', 'hammer']
+    ['Paula Cristina', 'roxa', 3, 33, 'em-dia', 'vp'],
+    ['Rafael Teixeira', 'branca', 2, 18, 'atrasado', 'vp']
   ].map(([nome, faixa, grau, aulas, status, unidade], i) => ({ id: i + 1, nome, faixa, grau, aulas, status, unidade })),
 
   experimentais: [
-    { nome: 'Lucas Martins', idade: 'Adulto', quando: 'Qua 20:30 · Hammer BSB', origem: 'Site', status: 'confirmado' },
+    { nome: 'Lucas Martins', idade: 'Adulto', quando: 'Qui 20:30 · Vicente Pires', origem: 'Site', status: 'confirmado' },
     { nome: 'Sofia (8 anos) — resp. Juliana', idade: 'Infantil', quando: 'Sex 19:15 · Gladius', origem: 'WhatsApp (agente)', status: 'lembrete enviado' },
     { nome: 'Thiago Pereira', idade: 'Adulto', quando: 'Ter 19:15 · Gladius', origem: 'Instagram (agente)', status: 'compareceu' }
   ],

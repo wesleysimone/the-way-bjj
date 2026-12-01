@@ -42,7 +42,7 @@ Para eu montar a versão de verdade, preciso destas respostas (pode ser por áud
 Para *cada unidade*, me mande:
 • O *endereço completo* (rua/quadra, número, bairro, cidade, CEP)
 • A *localização do WhatsApp* (📎 › Localização › enviar a localização atual, estando lá)
-• Nome que quer usar no site: Hammer BSB, Gladius Fight Club, Vicente Pires…
+• Nome que quer usar no site: Gladius Fight Club, Vicente Pires…
 • O endereço do Linktree (Vicente Pires, Módulo 27) é de qual unidade?
 • Previsão de inauguração da sede de Samambaia
 

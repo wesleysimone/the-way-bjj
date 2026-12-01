@@ -1,7 +1,7 @@
 /* Núcleo do protótipo: rotas, armazenamento, ícones, sugestões do professor,
  * agente de atendimento (simulado) e atualização automática do PWA. */
 (function () {
-  const VERSAO = '0.5.2';
+  const VERSAO = '0.6.0';
 
   // ---------- armazenamento seguro (localStorage pode falhar em aba anônima) ----------
   const store = {
@@ -50,7 +50,8 @@
   const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   const DIAS_LONGO = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
   const unidade = (id) => DB.unidades.find((u) => u.id === id) || { nome: id };
-  const faixa = (id) => [...DB.faixas.adulto, ...DB.faixas.infantil].find((f) => f.id === id);
+  const faixa = (id) => [...DB.faixas.adulto, ...DB.faixas.infantil, ...DB.faixas.infantilMista].find((f) => f.id === id) || { id: '', nome: 'A definir', cor: '#777', texto: '#fff' };
+  const semNomes = (t) => (window.Alunos ? Alunos.mascarar(t) : t); // nomes reais não vão para sugestões e relatórios
   const iniciais = (n) => n.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
   const corAv = (n) => ['#214A68', '#2F7A6B', '#7A4E2F', '#5B3F8C', '#8C3F4E', '#3F5E8C'][n.length % 6];
   const logo = 'assets/icons/logo-256.png';
@@ -160,7 +161,7 @@
       const idx = a.parentElement ? [...a.parentElement.children].indexOf(a) + 1 : 1;
       caminho.unshift((a.id ? '#' + a.id : a.tagName.toLowerCase() + cls) + `:nth-child(${idx})`);
     }
-    return { onde: [telaAtual(), ...partes, `“${proprio}”`].join(' › '), filtros, seletor: caminho.join(' > '), hash: location.hash || '#/' };
+    return { onde: semNomes([telaAtual(), ...partes, `“${proprio}”`].join(' › ')), filtros, seletor: caminho.join(' > '), hash: location.hash || '#/' };
   }
 
   // contorno tracejado nos pontos que já têm sugestão em aberto nesta tela
@@ -221,7 +222,7 @@
 
   // ---------- Registro de ações e erros (alimenta o teste manual e os relatórios) ----------
   function registrar(tipo, msg, extra) {
-    const item = { em: new Date().toISOString(), tipo, msg: String(msg).slice(0, 400), tela: location.hash || '#/', ...(extra || {}) };
+    const item = { em: new Date().toISOString(), tipo, msg: semNomes(String(msg)).slice(0, 400), tela: location.hash || '#/', ...(extra || {}) };
     const l = store.get('registro', []); l.push(item); store.set('registro', l.slice(-150));
     if (window.Testes && Testes.evento) Testes.evento(item);
   }
@@ -288,9 +289,10 @@
         const u = DB.unidades.find((x) => t.includes(x.nome.toLowerCase().split(' ')[0])) || DB.unidades[0];
         this.dados.unidade = u;
         const op = DB.grade.filter((g) => g.unidade === u.id && g.nivel === this.dados.publico && !/open|livre|drill/i.test(g.turma)).slice(0, 4);
-        const ops = (op.length ? op : DB.grade.filter((g) => g.nivel === this.dados.publico).slice(0, 4)).map((g) => `${DIAS[g.dia]} ${g.hora} · ${g.turma}`);
+        const ops = op.map((g) => `${DIAS[g.dia]} ${g.hora} · ${g.turma}`);
         this.passo = 'horario';
-        return this.bot(`Na ${u.nome} tenho estes horários para a primeira aula:`, ops);
+        if (!ops.length) return this.bot(`Os horários dessa turma em ${u.nome} ainda estão sendo confirmados. Posso deixar anotado e o professor combina com você?`, ['Horário a combinar']);
+        return this.bot(`Em ${u.nome} tenho estes horários para a primeira aula:`, ops);
       }
       if (p === 'horario') {
         this.dados.horario = txt; this.passo = 'zap';
@@ -312,7 +314,7 @@
       }
       if (t.includes('valor') || t.includes('preço') || t.includes('preco') || t.includes('plano') || t.includes('quanto')) return this.bot(`Adulto: ${brl(DB.precos.adulto)}/mês com treinos ilimitados.\nFilho de aluno: ${brl(DB.precos.dependente)}/mês.\nOutros planos (infantil, avulsa): a confirmar.\nPagamento por Pix direto no app, com confirmação automática.`, ['Aula experimental', 'Onde fica?']);
       if (t.includes('onde') || t.includes('endere') || t.includes('local')) return this.bot(DB.unidades.map((u) => `📍 ${u.nome}: ${u.endereco}`).join('\n'), ['Aula experimental', 'Horários']);
-      if (t.includes('infantil') || t.includes('criança') || t.includes('filho')) return this.bot('Temos turmas infantis às 19:15 (seg, qua e sex). Trabalhamos disciplina, coordenação e respeito, com graduação infantil. Quer agendar uma aula experimental para a criança?', ['Aula experimental', 'Valores']);
+      if (t.includes('infantil') || t.includes('criança') || t.includes('filho')) return this.bot('Temos turmas infantis (os horários de cada unidade estão na grade). Trabalhamos disciplina, coordenação e respeito, com graduação infantil. Quer agendar uma aula experimental para a criança?', ['Aula experimental', 'Valores']);
       return this.bot('Entendi! Na versão real, eu (a IA) respondo qualquer dúvida com base nas informações da escola, e passo para o professor quando precisar. Posso ajudar com:', ['Aula experimental', 'Horários', 'Valores', 'Onde fica?']);
     }
   };
@@ -354,6 +356,9 @@
   }
 
   function start() {
+    // agendamentos salvos neste aparelho em unidade que não existe mais (ex.: Hammer)
+    const ags = store.get('agendados', []), validos = ags.filter((a) => DB.unidades.some((u) => String(a.k).endsWith('|' + u.id)));
+    if (validos.length !== ags.length) store.set('agendados', validos);
     pwa();
     window.addEventListener('hashchange', render);
     render();

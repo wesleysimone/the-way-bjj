@@ -19,6 +19,7 @@
 | 0.5 | Central de sugestões colaborativa (nº, solicitante, situação, apoio contra duplicidade, envio, aprovação, travas) + base compartilhada Supabase pronta (falta criar o projeto) + teste automático (28–30 casos, visual, sem alterar dados) + teste manual acompanhado com relatório | ✅ publicado (v0.5.0) |
 | 0.5.1 | Base compartilhada trocada para **MySQL + PHP** (sem mensalidade extra; roda em HostGator/Hostinger). API testada (39/39) e site ligado a ela | ✅ publicado (v0.5.1) |
 | 0.5.2 | Correções achadas na verificação: janelas da central de sugestões ficavam atrás dela (Enviar e Administrador não respondiam); confirmações agora são do próprio app (a do navegador some no app instalado); WhatsApp abre no toque; instruções de instalar no computador; teste automático do Enviar (29/29) | ✅ publicado (v0.5.2) |
+| 0.6.0 | Hammer retirada. Importação da planilha de alunos no aparelho (sem publicar nomes), por unidade e turma, com faixas infantis mistas. Foto da turma com quadrados e “Quem é?”, autorização por aluno e confirmação quando há dúvida. Cópia de segurança e carga para MySQL | ✅ publicado (v0.6.0) |
 | 1 | Ajustes do protótipo com as sugestões do professor | ⏳ aguardando feedback |
 | 2 | MVP real: login, grade/agenda, check-in QR, graduação, painel, Pix com baixa manual no painel | — |
 | 3 | Pix automático (gateway + webhook) + lembretes | — |
@@ -34,12 +35,15 @@
 
 ## Pendente com o Wesley
 
+- [ ] Conferir a linha 18 da planilha (faixa diferente das vizinhas) e completar os nomes que só têm o primeiro nome
+- [ ] Testar o reconhecimento com fotos de aulas diferentes e ajustar `CERTEZA`, `MARGEM` e `LIMIAR` em `prototipo/js/rosto.js`
+- [ ] Grade real de segunda, quarta e sábado (os horários de exemplo eram todos da Hammer)
 - [ ] Contratar a hospedagem (HostGator ou Hostinger), criar o banco MySQL e subir a pasta `servidor/` (documentacao/BASE-MYSQL.md) para a lista de sugestões ficar compartilhada
 - [ ] Definir os códigos da equipe e do administrador
 
 ## A confirmar com o professor
 
-- [ ] Endereço de cada unidade (Hammer BSB, Gladius, Vicente Pires) e qual é a do Linktree
+- [ ] Endereço de cada unidade (Gladius, Vicente Pires) e qual é a do Linktree
 - [ ] Grade real de cada unidade (a do protótipo é exemplo)
 - [ ] Preços: confirmar regra do filho (R$ 100) e definir infantil sem responsável, matrícula, avulsa
 - [ ] Formas de pagamento além do Pix

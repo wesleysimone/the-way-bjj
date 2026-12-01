@@ -82,7 +82,7 @@ window.Aluno = (function () {
   }
 
   function rankHTML(n) {
-    const lista = DB.alunos.map((a) => ({ nome: a.nome, n: (a.aulas % 9) + 3 })).concat([{ nome: 'Você', n: 5 + store.get('aulasExtras', 0), me: true }])
+    const lista = DB.alunosDemo.map((a) => ({ nome: a.nome, n: (a.aulas % 9) + 3 })).concat([{ nome: 'Você', n: 5 + store.get('aulasExtras', 0), me: true }])
       .sort((a, b) => b.n - a.n).slice(0, n + 1);
     if (!lista.find((x) => x.me)) lista.push({ nome: 'Você', n: 5 + store.get('aulasExtras', 0), me: true });
     return lista.slice(0, n + 1).map((x, i) => `<div class="rank-item ${x.me ? 'me' : ''}"><div class="rank-pos" style="${i < 3 ? `background:${['#F2C230', '#C9CED3', '#D08B4F'][i]};color:#111` : ''}">${i + 1}º</div>
@@ -193,7 +193,7 @@ window.Aluno = (function () {
 
   function notificacoes() {
     return `${topo('Avisos')}<div class="app-body">${[
-      ['bell', 'Lembrete', 'Sua aula Avançado começa às 20:30 na Hammer BSB. Vai treinar?', '2h atrás'],
+      ['bell', 'Lembrete', 'Sua aula Avançado começa às 20:30 em Vicente Pires. Vai treinar?', '2h atrás'],
       ['wallet', 'Mensalidade', 'Sua mensalidade de novembro está disponível. Pague pelo Pix no app.', 'ontem'],
       ['medal', 'Graduação', 'Faltam poucas aulas para o seu próximo grau. Continue assim!', '3 dias'],
       ['camera', 'Foto da turma', 'A foto do treino de quarta já está na galeria.', '5 dias']
