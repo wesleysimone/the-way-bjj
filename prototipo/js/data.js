@@ -65,9 +65,12 @@ window.DB = {
     { nome: 'Muay Thai', texto: 'Horários e professor a confirmar.', grade: false }
   ],
 
+  // Equipe enviada pela escola (17/12/2026). Fotos e resumo de cada um ainda a receber.
   professores: [
-    { nome: 'Professor responsável', faixa: 'preta', texto: 'Nome, graduação, linhagem e títulos — a preencher com o professor.' },
-    { nome: 'Professor(a) auxiliar', faixa: 'marrom', texto: 'Espaço para a equipe, se houver.' }
+    { nome: 'Gustavo Mota', faixa: 'preta', grau: 1, papel: 'Professor' },
+    { nome: 'Guilherme Mota', faixa: 'preta', grau: 1, papel: 'Professor' },
+    { nome: 'Walquiria Lima', faixa: 'roxa', grau: 3, papel: 'Instrutora da turma Feminina · Monitora da turma Infantil' },
+    { nome: 'Valéria Dias', faixa: 'roxa', grau: 2, papel: 'Instrutora da turma Feminina' }
   ],
 
   regras: [

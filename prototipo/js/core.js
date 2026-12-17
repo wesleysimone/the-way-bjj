@@ -1,7 +1,7 @@
 /* Núcleo do protótipo: rotas, armazenamento, ícones, sugestões do professor,
  * agente de atendimento (simulado) e atualização automática do PWA. */
 (function () {
-  const VERSAO = '0.8.0';
+  const VERSAO = '0.8.1';
 
   // ---------- armazenamento seguro (localStorage pode falhar em aba anônima) ----------
   const store = {
@@ -315,7 +315,7 @@
       }
       if (t.includes('valor') || t.includes('preço') || t.includes('preco') || t.includes('plano') || t.includes('quanto')) return this.bot(`Plano anual: ${brl(DB.precos.anual)}/mês.\n${DB.outrosPlanos}\nFilho de aluno: ${brl(DB.precos.dependente)}/mês.\nPlano família: valor com o professor.\nTreinos ilimitados na grade.\nPagamento por Pix direto no app, com confirmação automática.`, ['Aula experimental', 'Onde fica?']);
       if (t.includes('onde') || t.includes('endere') || t.includes('local')) return this.bot(DB.unidades.filter((u) => u.status !== 'interna').map((u) => `📍 ${u.nome}: ${u.endereco}`).join('\n'), ['Aula experimental', 'Horários']);
-      if (t.includes('infantil') || t.includes('criança') || t.includes('filho')) return this.bot('Temos turmas infantis em Vicente Pires: segunda e quarta 19:15 e sexta 18:15. Trabalhamos disciplina, coordenação e respeito, com graduação infantil. Quer agendar uma aula experimental para a criança?', ['Aula experimental', 'Valores']);
+      if (t.includes('infantil') || t.includes('criança') || t.includes('filho')) return this.bot('Temos turma infantil em Vicente Pires, para crianças a partir de 6 anos: segunda e quarta 19:15 e sexta 18:15. Trabalhamos disciplina, coordenação e respeito, com graduação infantil. Quer agendar uma aula experimental para a criança?', ['Aula experimental', 'Valores']);
       return this.bot('Entendi! Na versão real, eu (a IA) respondo qualquer dúvida com base nas informações da escola, e passo para o professor quando precisar. Posso ajudar com:', ['Aula experimental', 'Horários', 'Valores', 'Onde fica?']);
     }
   };

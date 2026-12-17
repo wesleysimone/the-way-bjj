@@ -104,11 +104,12 @@ window.Site = (function () {
     </div></section>
 
     <section class="section" id="professores"><div class="wrap">
-      <div class="section-head"><div><div class="eyebrow">Equipe</div><h2>Professores</h2></div></div>
-      <div class="cards">${DB.professores.map((p) => `
-        <div class="card"><div class="a-row" style="margin-bottom:12px"><div class="av" style="width:56px;height:56px;background:var(--blue)">${ic('user', 26)}</div>
-        <div><h3 style="margin:0">${esc(p.nome)}</h3><span class="belt-dot" style="background:${App.faixa(p.faixa).cor}"></span><span class="muted" style="font-size:13px">Faixa ${App.faixa(p.faixa).nome.toLowerCase()}</span></div></div>
-        <p class="muted" style="margin:0">${esc(p.texto)}</p></div>`).join('')}</div>
+      <div class="section-head"><div><div class="eyebrow">Equipe</div><h2>Professores<br>e instrutoras</h2></div></div>
+      <div class="cards equipe">${DB.professores.map((p) => `
+        <div class="card prof"><div class="prof-foto">${p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nome)}" loading="lazy">` : `<span>${App.iniciais(p.nome)}</span>`}</div>
+        <h3>${esc(p.nome)}</h3>
+        <div class="prof-faixa"><span class="belt-dot" style="background:${App.faixa(p.faixa).cor}"></span>Faixa ${App.faixa(p.faixa).nome.toLowerCase()}${p.grau ? ` · ${p.grau}º grau` : ''}</div>
+        <p class="muted">${esc(p.papel)}</p>${p.texto ? `<p class="muted" style="font-size:14px;margin:8px 0 0">${esc(p.texto)}</p>` : ''}</div>`).join('')}</div>
     </div></section>
 
     <section class="section alt" id="planos"><div class="wrap">
@@ -154,7 +155,7 @@ window.Site = (function () {
       ${[
         ['Nunca treinei. Posso começar?', 'Sim! A maioria dos alunos começou do zero. A aula experimental é grátis e você treina no seu ritmo.'],
         ['Preciso ter kimono?', 'Na primeira aula não. Venha com roupa confortável. Depois indicamos onde comprar (branco, azul ou preto).'],
-        ['A partir de que idade a criança pode treinar?', 'Idade mínima a confirmar com o professor. As turmas infantis são separadas por faixa etária.'],
+        ['A partir de que idade a criança pode treinar?', 'A partir de 6 anos. As crianças treinam na turma Infantil, com graduação infantil e acompanhamento dos pais pelo app.'],
         ['Como funciona o pagamento?', 'Pelo app: você gera o Pix da mensalidade e o pagamento é confirmado automaticamente, sem precisar mandar comprovante.'],
         ['Como marco presença?', 'Agende a aula pelo app e, no tatame, escaneie o QR code do professor. Pronto: a aula conta para sua graduação.']
       ].map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}

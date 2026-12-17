@@ -163,6 +163,11 @@ window.Testes = (function () {
     { modulo: 'Modalidades', nome: 'Modalidades com Muay Thai', async fn(h) {
       await h.ir('#/site/modalidades', 'Modalidades'); await h.ver('#modalidades .card', 'modalidades');
       h.ok(/Muay Thai/.test(h.texto('#modalidades')), 'Esperava o Muay Thai na lista'); } },
+    { modulo: 'Professores', nome: 'Equipe com nome, faixa e grau', async fn(h) {
+      await h.ir('#/', 'o site'); const c = await h.ver('#professores .card.prof', 'cartões da equipe'); c.scrollIntoView({ block: 'center' });
+      const t = h.texto('#professores'); h.ok($$('#professores .card.prof').length === 4 && /preta · 1º grau/.test(t) && /roxa · 3º grau/.test(t) && /roxa · 2º grau/.test(t) && !/a preencher/.test(t), 'Esperava os 4 da equipe com faixa e grau'); } },
+    { modulo: 'Site', nome: 'Dúvidas: criança a partir de 6 anos', async fn(h) {
+      await h.ir('#/site/faq', 'Dúvidas'); h.ok(/A partir de 6 anos/.test($('#faq').textContent), 'Esperava “A partir de 6 anos” nas dúvidas'); } },
     { modulo: 'Site', nome: 'Perguntas frequentes abrem', async fn(h) {
       await h.ir('#/site/faq', 'Dúvidas'); const d = await h.ver('#faq details', 'primeira pergunta');
       await h.clicar('#faq details summary', 'primeira pergunta'); h.ok(d.open, 'Esperava a resposta aberta'); } },
