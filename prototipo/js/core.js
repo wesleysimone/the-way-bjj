@@ -1,7 +1,7 @@
 /* Núcleo do protótipo: rotas, armazenamento, ícones, sugestões do professor,
  * agente de atendimento (simulado) e atualização automática do PWA. */
 (function () {
-  const VERSAO = '0.8.1';
+  const VERSAO = '0.9.0';
 
   // ---------- armazenamento seguro (localStorage pode falhar em aba anônima) ----------
   const store = {
@@ -237,88 +237,8 @@
     return `v${VERSAO} · ${so} · ${nav} · tela ${innerWidth}x${innerHeight} · ${inst}`;
   }
 
-  // ---------- Agente de atendimento (simulação do que a IA fará no WhatsApp/Instagram/site) ----------
-  const Agente = {
-    aberto: false, passo: null, dados: {},
-    fab() {
-      if (!$('#chat-fab')) {
-        const b = document.createElement('button');
-        b.id = 'chat-fab'; b.className = 'chat-fab'; b.setAttribute('aria-label', 'Falar com o assistente The Way');
-        b.innerHTML = `<span class="pulse"></span>${ic('chat', 28)}`;
-        b.onclick = () => Agente.toggle();
-        document.body.appendChild(b);
-      }
-    },
-    toggle(forcar) {
-      this.aberto = forcar ?? !this.aberto;
-      let c = $('#chat');
-      if (!this.aberto) { c && c.remove(); return; }
-      if (c) return;
-      c = document.createElement('div'); c.id = 'chat'; c.className = 'chat';
-      c.innerHTML = `<div class="chat-head"><img src="${logo}" alt=""><div><b>Assistente The Way</b><small>online · responde na hora</small></div><button aria-label="Fechar">×</button></div>
-        <div class="chat-body" id="chat-body"></div><div class="quick" id="chat-quick"></div>
-        <form class="chat-input" id="chat-form"><input id="chat-in" placeholder="Digite sua mensagem…" autocomplete="off"><button aria-label="Enviar">${ic('send', 18)}</button></form>`;
-      document.body.appendChild(c);
-      $('.chat-head button', c).onclick = () => this.toggle(false);
-      $('#chat-form', c).onsubmit = (e) => { e.preventDefault(); const v = $('#chat-in').value.trim(); if (v) { $('#chat-in').value = ''; this.usuario(v); } };
-      this.passo = null; this.dados = {};
-      this.bot('Oss! 🥋 Sou o assistente da THE WAY.\nPosso agendar sua aula experimental grátis, passar horários, valores e endereço.', ['Aula experimental', 'Horários', 'Valores', 'Onde fica?', 'Infantil']);
-    },
-    msg(txt, quem) {
-      const b = $('#chat-body'); if (!b) return;
-      const m = document.createElement('div'); m.className = 'msg ' + quem; m.textContent = txt;
-      b.appendChild(m); b.scrollTop = b.scrollHeight;
-    },
-    bot(txt, opcoes = []) {
-      const b = $('#chat-body'); if (!b) return;
-      const t = document.createElement('div'); t.className = 'msg bot typing'; t.textContent = 'digitando…'; b.appendChild(t); b.scrollTop = b.scrollHeight;
-      $('#chat-quick').innerHTML = '';
-      setTimeout(() => {
-        t.remove(); this.msg(txt, 'bot');
-        $('#chat-quick').innerHTML = opcoes.map((o) => `<button>${esc(o)}</button>`).join('');
-        $$('#chat-quick button').forEach((x) => x.onclick = () => this.usuario(x.textContent));
-      }, 650);
-    },
-    usuario(txt, interno) {
-      if (!interno) this.msg(txt, 'me');
-      const t = txt.toLowerCase();
-      const p = this.passo;
-      if (p === 'nome') { this.dados.nome = txt; this.passo = 'publico'; return this.bot(`Prazer, ${txt.split(' ')[0]}! A aula é para você (adulto) ou para uma criança?`, ['Para mim (adulto)', 'Para criança']); }
-      if (p === 'publico') { this.dados.publico = t.includes('cria') ? 'infantil' : 'adulto'; const ativas = DB.unidades.filter((u) => u.status === 'ativa'); if (ativas.length === 1) { this.passo = 'unidade'; return this.usuario.call(this, ativas[0].nome, true); } this.passo = 'unidade'; return this.bot('Qual unidade fica melhor para você?', ativas.map((u) => u.nome)); }
-      if (p === 'unidade') {
-        const ativas = DB.unidades.filter((x) => x.status === 'ativa');
-        const u = ativas.find((x) => t.includes(x.nome.toLowerCase().split(' ')[0])) || ativas[0];
-        this.dados.unidade = u;
-        const op = DB.grade.filter((g) => g.unidade === u.id && g.nivel === this.dados.publico && g.acesso !== 'convidados' && !g.feminino && !/open|livre|drill/i.test(g.turma)).slice(0, 4);
-        const ops = op.map((g) => `${DIAS[g.dia]} ${g.hora} · ${g.turma}`);
-        this.passo = 'horario';
-        if (!ops.length) return this.bot(`Os horários dessa turma em ${u.nome} ainda estão sendo confirmados. Posso deixar anotado e o professor combina com você?`, ['Horário a combinar']);
-        return this.bot(`Em ${u.nome} tenho estes horários para a primeira aula:`, ops);
-      }
-      if (p === 'horario') {
-        this.dados.horario = txt; this.passo = 'zap';
-        return this.bot('Perfeito! Qual o seu WhatsApp? Mando a confirmação, o endereço e um lembrete antes da aula.');
-      }
-      if (p === 'zap') {
-        this.passo = null;
-        const exp = store.get('experimentais', []);
-        exp.unshift({ nome: this.dados.nome + (this.dados.publico === 'infantil' ? ' (criança)' : ''), idade: this.dados.publico === 'infantil' ? 'Infantil' : 'Adulto', quando: `${this.dados.horario.split(' · ')[0]} · ${this.dados.unidade.nome}`, origem: 'Agente (chat do site)', status: 'confirmado' });
-        store.set('experimentais', exp); registrar('acao', 'Aula experimental agendada pelo agente');
-        return this.bot(`✅ Aula experimental AGENDADA!\n\n📅 ${this.dados.horario}\n📍 ${this.dados.unidade.nome} — ${this.dados.unidade.endereco}\n🥋 Leve roupa confortável (bermuda e camiseta). Kimono não é obrigatório na 1ª aula.\n\nVocê vai receber um lembrete no WhatsApp 2h antes. O professor já foi avisado no painel. Oss!`, ['Ver no painel do professor', 'Valores']);
-      }
-      if (t.includes('painel')) { location.hash = '#/admin/experimentais'; this.toggle(false); return; }
-      if (t.includes('experimental') || t.includes('agendar') || t.includes('aula grátis')) { this.passo = 'nome'; return this.bot('Bora treinar! 💪 A primeira aula é por nossa conta.\nQual é o seu nome?'); }
-      if (t.includes('hor') || t.includes('grade')) {
-        const hoje = new Date().getDay() || 1;
-        const l = DB.grade.filter((g) => g.dia === hoje).map((g) => `• ${g.hora} — ${g.turma}${g.acesso === 'convidados' ? ' (só convidados: marrom e preta)' : ''}`).join('\n');
-        return this.bot(`Hoje (${DIAS_LONGO[hoje]}) em Vicente Pires:\n${l || 'sem aulas'}\n\nA grade completa está no site.`, ['Aula experimental', 'Valores']);
-      }
-      if (t.includes('valor') || t.includes('preço') || t.includes('preco') || t.includes('plano') || t.includes('quanto')) return this.bot(`Plano anual: ${brl(DB.precos.anual)}/mês.\n${DB.outrosPlanos}\nFilho de aluno: ${brl(DB.precos.dependente)}/mês.\nPlano família: valor com o professor.\nTreinos ilimitados na grade.\nPagamento por Pix direto no app, com confirmação automática.`, ['Aula experimental', 'Onde fica?']);
-      if (t.includes('onde') || t.includes('endere') || t.includes('local')) return this.bot(DB.unidades.filter((u) => u.status !== 'interna').map((u) => `📍 ${u.nome}: ${u.endereco}`).join('\n'), ['Aula experimental', 'Horários']);
-      if (t.includes('infantil') || t.includes('criança') || t.includes('filho')) return this.bot('Temos turma infantil em Vicente Pires, para crianças a partir de 6 anos: segunda e quarta 19:15 e sexta 18:15. Trabalhamos disciplina, coordenação e respeito, com graduação infantil. Quer agendar uma aula experimental para a criança?', ['Aula experimental', 'Valores']);
-      return this.bot('Entendi! Na versão real, eu (a IA) respondo qualquer dúvida com base nas informações da escola, e passo para o professor quando precisar. Posso ajudar com:', ['Aula experimental', 'Horários', 'Valores', 'Onde fica?']);
-    }
-  };
+  // ---------- Agente de atendimento: código em js/agente.js (carregado logo depois deste arquivo) ----------
+  const Agente = window.AgenteTW || (window.AgenteTW = {});
 
   // ---------- PWA: registro, atualização automática e instalação ----------
   let promptInstalar = null;

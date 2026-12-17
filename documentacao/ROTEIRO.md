@@ -23,6 +23,7 @@
 | 0.7.0 | Sugestões da equipe de testes: grade real de Vicente Pires e Gladius (aberto/fechado, turma feminina), Vicente Pires na Rua 3, planos anual/mensal/família/filho, seção Modalidades com Muay Thai | ✅ publicado (v0.7.0) |
 | 0.8.0 | Retorno da equipe: só o plano anual com valor (mensal, trimestral e semestral citados), treino das 12:00 como “Só convidados” (marrom e preta, o agente não marca experimental), Gladius fora do site e da grade, grade só com os dias que têm aula | ✅ publicado (v0.8.0) |
 | 0.8.1 | Equipe real no site (2 professores faixa preta e 2 instrutoras faixa roxa, com grau e função; fotos a receber) e dúvida “criança a partir de 6 anos” | ✅ publicado (v0.8.1) |
+| 0.9.0 | Assistente de agendamento refeito: pergunta o dia (atalhos + calendário), depois o horário, o WhatsApp e pede confirmação antes de agendar; não aceita resposta que não entendeu; explica treino só para convidados; criança a partir de 6 anos; pula feriados; responde dúvidas no meio do agendamento | ✅ publicado (v0.9.0) |
 | 1 | Ajustes do protótipo com as sugestões do professor | ⏳ aguardando feedback |
 | 2 | MVP real: login, grade/agenda, check-in QR, graduação, painel, Pix com baixa manual no painel | — |
 | 3 | Pix automático (gateway + webhook) + lembretes | — |

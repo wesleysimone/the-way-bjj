@@ -155,11 +155,23 @@ window.Testes = (function () {
       await h.clicar('#f-pub [data-p="todos"]', 'Todos');
       const conv = $$('#grade-box .acesso.convidados'); h.ok(conv.length === 3 && conv.every((c) => /12:00/.test(c.closest('.slot').innerText) && /marrom e preta/.test(c.closest('.slot').innerText)), 'Esperava as 3 aulas das 12:00 como “Só convidados” (marrom e preta)');
       h.ok($$('#grade-box .acesso.aberto').length >= 10, 'Esperava as aulas abertas marcadas'); } },
-    { modulo: 'Aula experimental', nome: 'Agente não oferece treino só para convidados', async fn(h) {
-      await h.ir('#/', 'o site'); await h.clicar('[data-exp]', 'Agendar aula experimental grátis'); await h.achar('#chat-body'); await h.esperar(1300);
-      for (const [fala, esp] of [['Teste Convidados', 900], ['Para mim (adulto)', 1100]]) { h.passo(`Respondendo ao assistente: “${fala}”`); App.Agente.usuario(fala); await h.esperar(esp); }
-      const ops = $$('#chat-quick button').map((b) => b.textContent); h.ok(ops.length > 0 && !ops.some((o) => /12:00/.test(o)), 'Esperava horários sem o treino das 12:00 (só convidados)');
-      App.Agente.passo = null; App.Agente.toggle(false); } },
+    { modulo: 'Aula experimental', nome: 'Agente não agenda sem escolha e explica o treino só para convidados', async fn(h) {
+      const AG = App.Agente; const falar = async (x) => { h.passo(`Respondendo ao assistente: “${x}”`); AG.usuario(x); await AG._fila; await h.esperar(150); };
+      const ultima = () => { const m = $$('#chat-body .msg.bot'); return m.length ? m[m.length - 1].textContent : ''; };
+      await h.ir('#/', 'o site'); const antes = store.get('experimentais', []).length;
+      await h.clicar('[data-exp]', 'Agendar aula experimental grátis'); await h.achar('#chat-body'); await h.esperar(1000); await AG._fila;
+      await falar('Teste Convidados'); await falar('Para mim (adulto)');
+      h.ok(AG.passo === 'dia' && $$('#chat-quick > button').some((b) => b.textContent === 'Outra data'), 'Esperava o assistente perguntar o DIA (com “Outra data”)');
+      const vu = DB.unidades.find((u) => u.status === 'ativa').id;
+      h.ok(AG.proximasDatas('adulto', vu, 10).every((d) => AG.aulasDoDia(d, 'adulto', vu).every((g) => g.acesso !== 'convidados')), 'Esperava nenhum treino “Só convidados” entre as opções');
+      const dia = await h.achar('#chat-quick > button'); await h.clicar(dia, dia.textContent); await AG._fila; await h.esperar(150);
+      h.ok(AG.passo === 'horario', 'Esperava o assistente pedir o HORÁRIO depois do dia');
+      await falar('preciso ir as 12.00 tem algum horário');
+      h.ok(AG.passo === 'horario' && $$('#chat-body .msg.bot').some((m) => /só para convidados/.test(m.textContent)), 'Esperava explicar que 12:00 é só para convidados e continuar pedindo o horário');
+      await falar('tem algum horário');
+      h.ok(AG.passo === 'horario' && /escolha|horários/i.test(ultima()), 'Esperava pedir de novo para escolher um horário');
+      h.ok(store.get('experimentais', []).length === antes, 'Não podia ter agendado nada');
+      await falar('Cancelar'); AG.toggle(false); } },
     { modulo: 'Modalidades', nome: 'Modalidades com Muay Thai', async fn(h) {
       await h.ir('#/site/modalidades', 'Modalidades'); await h.ver('#modalidades .card', 'modalidades');
       h.ok(/Muay Thai/.test(h.texto('#modalidades')), 'Esperava o Muay Thai na lista'); } },
@@ -171,16 +183,25 @@ window.Testes = (function () {
     { modulo: 'Site', nome: 'Perguntas frequentes abrem', async fn(h) {
       await h.ir('#/site/faq', 'Dúvidas'); const d = await h.ver('#faq details', 'primeira pergunta');
       await h.clicar('#faq details summary', 'primeira pergunta'); h.ok(d.open, 'Esperava a resposta aberta'); } },
-    { modulo: 'Aula experimental', nome: 'Assistente agenda aula experimental sozinho', async fn(h) {
+    { modulo: 'Aula experimental', nome: 'Assistente agenda com dia, horário e confirmação', async fn(h) {
+      const AG = App.Agente; const falar = async (x) => { h.passo(`Respondendo ao assistente: “${x}”`); AG.usuario(x); await AG._fila; await h.esperar(150); };
       await h.ir('#/', 'o site'); const antes = store.get('experimentais', []).length;
-      await h.clicar('[data-exp]', 'Agendar aula experimental grátis');
-      await h.achar('#chat-body'); await h.esperar(1300);
-      for (const [fala, esp] of [['Teste Automático', 900], ['Para mim (adulto)', 1100]]) { h.passo(`Respondendo ao assistente: “${fala}”`); App.Agente.usuario(fala); await h.esperar(esp); }
-      const op = await h.achar('#chat-quick button'); await h.clicar(op, op.textContent);
-      await h.esperar(900); h.passo('Informando o WhatsApp'); App.Agente.usuario('61 90000-0000'); await h.esperar(1100);
+      await h.clicar('[data-exp]', 'Agendar aula experimental grátis'); await h.achar('#chat-body'); await h.esperar(1000); await AG._fila;
+      await falar('Teste Automático'); await falar('Para mim (adulto)');
+      const outra = await h.achar(() => $$('#chat-quick > button').find((b) => b.textContent === 'Outra data')); await h.clicar(outra, 'Outra data'); await AG._fila;
+      const cal = await h.ver('#chat-data', 'calendário no chat');
+      const vu = DB.unidades.find((u) => u.status === 'ativa').id; const alvo = AG.proximasDatas('adulto', vu, 3)[1];
+      cal.value = AG.iso(alvo); await h.clicar('#chat-data-ok', 'Ver horários'); await AG._fila; await h.esperar(150);
+      h.ok(AG.passo === 'horario' && AG.dados.data && AG.dados.data.toDateString() === alvo.toDateString(), 'Esperava os horários da data escolhida no calendário');
+      const hb = await h.achar('#chat-quick > button'); await h.clicar(hb, hb.textContent); await AG._fila; await h.esperar(150);
+      await falar('123');
+      h.ok(AG.passo === 'zap', 'Esperava recusar WhatsApp incompleto');
+      await falar('61 90000-0000');
+      h.ok(AG.passo === 'confirmar' && store.get('experimentais', []).length === antes, 'Esperava pedir confirmação ANTES de agendar');
+      const conf = await h.achar(() => $$('#chat-quick > button').find((b) => b.textContent === 'Confirmar')); await h.clicar(conf, 'Confirmar'); await AG._fila;
       h.ok(/AGENDADA/.test(h.texto('#chat-body')), 'Esperava a confirmação “Aula experimental AGENDADA”');
-      h.ok(store.get('experimentais', []).length === antes + 1, 'Esperava o agendamento salvo');
-      App.Agente.toggle(false); } },
+      const e = store.get('experimentais', []); h.ok(e.length === antes + 1 && e[0].data === AG.iso(alvo) && /^\d{2}:\d{2}$/.test(e[0].hora), 'Esperava o agendamento salvo com data e horário');
+      AG.toggle(false); } },
     { modulo: 'Aula experimental', nome: 'Agendamento aparece no painel do professor', async fn(h) {
       await h.ir('#/admin/experimentais', 'Painel › Aulas experimentais');
       await h.ver('.admin-main table', 'lista de experimentais'); h.ok(/Teste Automático/.test(h.texto('.admin-main table')), 'Esperava ver “Teste Automático” na lista'); } },
