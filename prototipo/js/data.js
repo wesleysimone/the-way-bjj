@@ -18,7 +18,7 @@ window.DB = {
     { id: 'samambaia', nome: 'THE WAY Samambaia', insta: '@thewaybjj', endereco: 'Sede própria — em construção', status: 'em-breve' }
   ],
 
-  // Grade real enviada pela Walquíria (sugestões #001 Vicente Pires e #003 Gladius, 16/12/2026).
+  // Grade real enviada pela equipe de testes (sugestões #001 Vicente Pires e #003 Gladius, 16/12/2026).
   // dia: 1=segunda ... 6=sábado · acesso: 'aberto' | 'fechado' (como veio na sugestão) · fim: horário de término, quando informado
   grade: [
     { dia: 1, hora: '06:00', turma: 'Adulto', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
