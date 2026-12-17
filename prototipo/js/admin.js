@@ -120,8 +120,8 @@ window.Admin = (function () {
     const mp = store.get('mostrarPrecos', true);
     const semDados = '<div class="panel"><h3>Mensalidades ainda sem dados reais</h3><p class="muted" style="margin:0">A planilha não traz pagamentos. Para não mostrar valor inventado em nome de aluno, esta tela fica vazia até as mensalidades serem cadastradas.</p></div>';
     return `<h1>Financeiro</h1>
-      <div class="panel" style="display:flex;gap:14px;align-items:center;margin-top:14px"><div style="flex:1"><b>Mostrar valores no site</b><div class="muted" style="font-size:13px">${mp ? 'O site mostra R$ 150 (adulto) e R$ 100 (filho de aluno).' : 'O site mostra “Consulte” e o agente passa os valores na conversa.'}</div></div><button class="toggle ${mp ? 'on' : ''}" id="tg-precos" aria-label="Mostrar valores no site"></button></div>
-      ${Alunos.real() ? semDados : `<p class="muted">Pix com baixa automática — sem conferir extrato · Adulto ${brl(V)} · Filho de aluno ${brl(DB.precos.dependente)} · outras formas de pagamento: a definir</p>
+      <div class="panel" style="display:flex;gap:14px;align-items:center;margin-top:14px"><div style="flex:1"><b>Mostrar valores no site</b><div class="muted" style="font-size:13px">${mp ? 'O site mostra os planos anual (R$ 157,90), mensal (R$ 257,90) e filho de aluno (R$ 100).' : 'O site mostra “Consulte” e o agente passa os valores na conversa.'}</div></div><button class="toggle ${mp ? 'on' : ''}" id="tg-precos" aria-label="Mostrar valores no site"></button></div>
+      ${Alunos.real() ? semDados : `<p class="muted">Pix com baixa automática — sem conferir extrato · Anual ${brl(V)} · Mensal ${brl(DB.precos.mensal)} · Filho de aluno ${brl(DB.precos.dependente)} · outras formas de pagamento: a definir</p>
       <div class="kpis"><div class="kpi"><small>Previsto no mês</small><b>${brl(DB.alunos.length * V).replace(',00', '')}</b></div><div class="kpi"><small>Recebido</small><b>${brl((DB.alunos.length - atras.length - 1) * V).replace(',00', '')}</b></div><div class="kpi"><small>Em atraso</small><b style="color:#ff7a7a">${brl(atras.length * V).replace(',00', '')}</b></div></div>
       <div class="cols"><div class="panel"><h3>${ic('chart', 18)} Recebimentos (6 meses)</h3><div class="bars" style="margin-bottom:26px">${meses.map(([m, v]) => `<div style="height:${v / max * 100}%" title="${brl(v)}"><span>${m}</span></div>`).join('')}</div></div>
       <div class="panel"><h3>${ic('wallet', 18)} Em atraso</h3>${atras.map((a) => `<div class="presenca"><div class="av" style="background:${corAv(a.nome)}">${iniciais(a.nome)}</div><div style="flex:1"><b style="font-size:14px">${esc(a.nome)}</b><div class="muted" style="font-size:12px">Nov/2026 · ${brl(DB.precos.adulto)} · lembrete enviado pelo agente</div></div><button class="btn btn-ghost btn-sm" data-cobrar="${esc(a.nome)}">Reenviar Pix</button></div>`).join('')}</div></div>
@@ -146,9 +146,9 @@ window.Admin = (function () {
       <div><div class="panel"><h3>${ic('chat', 18)} Exemplo de conversa no WhatsApp</h3>
         <div style="background:#ECE5DD;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px">
           <div class="msg me">Oi, quanto custa o jiu-jitsu? Nunca treinei</div>
-          <div class="msg bot">Oss! 🥋 O plano adulto é R$ 150 por mês, com treinos ilimitados (filho de aluno: R$ 100). E a primeira aula é grátis! Quer agendar? Tenho hoje 19:15 (iniciante) na Gladius ou quinta 19:15 em Vicente Pires.</div>
-          <div class="msg me">Hoje 19:15</div>
-          <div class="msg bot">✅ Agendado! Te mando o endereço e um lembrete às 17:15. Leve bermuda e camiseta. Até mais tarde!</div>
+          <div class="msg bot">Oss! 🥋 O plano anual sai por R$ 157,90 por mês e o mensal por R$ 257,90, com treinos ilimitados (filho de aluno: R$ 100). E a primeira aula é grátis! Quer agendar? Tenho hoje 20:00 (adulto) na Gladius ou quinta 20:00 (iniciante) em Vicente Pires.</div>
+          <div class="msg me">Hoje 20:00</div>
+          <div class="msg bot">✅ Agendado! Te mando o endereço e um lembrete às 18:00. Leve bermuda e camiseta. Até mais tarde!</div>
         </div><p class="muted" style="font-size:13px">Se a pergunta fugir do que ele sabe, o agente avisa o professor e passa a conversa.</p></div>
         <div class="panel"><h3>${ic('gear', 18)} Base de conhecimento do agente</h3><p class="muted" style="font-size:14px;margin:0">Grade, unidades, planos, regras do tatame e perguntas frequentes vêm direto do sistema. Mudou um horário no painel → o agente já responde certo.</p></div></div></div>`;
   }
@@ -156,7 +156,7 @@ window.Admin = (function () {
   function grade() {
     return `<h1>Grade & unidades</h1><p class="muted">Alterou aqui → muda no site, no app e nas respostas do agente</p>
       ${DB.unidades.map((u) => { const g = DB.grade.filter((x) => x.unidade === u.id); return `<div class="panel" style="margin-top:16px"><h3>${ic('pin', 18)} ${esc(u.nome)} ${u.status === 'em-breve' ? '<span class="chip warn">em construção</span>' : ''}<span class="muted" style="font-weight:500;font-size:13px;margin-left:auto">${esc(u.endereco)}</span></h3>
-        ${g.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Dia</th><th>Horário</th><th>Turma</th><th>Público</th><th></th></tr></thead><tbody>${g.map((x) => `<tr><td>${DIAS_LONGO[x.dia]}</td><td><b>${x.hora}</b></td><td>${esc(x.turma)}</td><td>${x.nivel === 'infantil' ? '<span class="chip warn">Infantil</span>' : '<span class="chip">Adulto</span>'}</td><td><button class="btn btn-ghost btn-sm" data-edit>Editar</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Nenhuma turma cadastrada ainda.</p>'}
+        ${g.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Dia</th><th>Horário</th><th>Turma</th><th>Público</th><th></th></tr></thead><tbody>${g.map((x) => `<tr><td>${DIAS_LONGO[x.dia]}</td><td><b>${x.hora}${x.fim ? '–' + x.fim : ''}</b></td><td>${esc(x.turma)}</td><td>${x.nivel === 'infantil' ? '<span class="chip warn">Infantil</span>' : x.feminino ? '<span class="chip">Feminino</span>' : '<span class="chip">Adulto</span>'}${x.acesso ? ` <span class="chip ${x.acesso === 'aberto' ? 'ok' : 'danger'}">${x.acesso === 'aberto' ? 'Aberto' : 'Fechado'}</span>` : ''}</td><td><button class="btn btn-ghost btn-sm" data-edit>Editar</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Nenhuma turma cadastrada ainda.</p>'}
         <button class="btn btn-ghost btn-sm" style="margin-top:10px" data-edit>+ Adicionar horário</button></div>`; }).join('')}`;
   }
 

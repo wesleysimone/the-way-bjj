@@ -32,7 +32,8 @@ O que eu mais queria que você testasse:
 Para eu montar a versão de verdade, preciso destas respostas (pode ser por áudio):
 
 *1. Valores*
-• Hoje está assim: adulto *R$ 150/mês* e filho de aluno *R$ 100/mês*. Está certo?
+• Hoje está assim: *plano anual R$ 157,90/mês*, *plano mensal R$ 257,90/mês* e filho de aluno *R$ 100/mês*. Está certo?
+• *Plano família:* quanto custa e quem entra nele?
 • O R$ 100 vale para *qualquer filho de aluno*? E de 2 filhos em diante?
 • Quanto custa a criança que *não* tem pai/mãe treinando? Tem matrícula? Aula avulsa?
 • *Quer que os valores apareçam no site* ou prefere "Consulte"? (No painel tem um botão para mostrar ou esconder.)
@@ -43,7 +44,7 @@ Para *cada unidade*, me mande:
 • O *endereço completo* (rua/quadra, número, bairro, cidade, CEP)
 • A *localização do WhatsApp* (📎 › Localização › enviar a localização atual, estando lá)
 • Nome que quer usar no site: Gladius Fight Club, Vicente Pires…
-• O endereço do Linktree (Vicente Pires, Módulo 27) é de qual unidade?
+• Vicente Pires está como *Rua 3*: qual o número e o complemento?
 • Previsão de inauguração da sede de Samambaia
 
 *3. Horários*

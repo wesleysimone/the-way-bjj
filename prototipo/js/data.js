@@ -14,31 +14,60 @@ window.DB = {
   unidades: [
     // "mapa" = texto que o Google Maps procura. Enquanto o endereço não é confirmado, procura pelo nome do local.
     { id: 'gladius', nome: 'Gladius Fight Club', insta: '@gladiusfightclub', endereco: 'Endereço a confirmar', mapa: 'Gladius Fight Club, Brasília - DF', status: 'ativa' },
-    { id: 'vp', nome: 'Vicente Pires', insta: '@thewaybjj', endereco: 'St. Hab. Vicente Pires, Módulo 27, 2º andar — Taguatinga/DF', mapa: 'Setor Habitacional Vicente Pires Módulo 27, Taguatinga, Brasília - DF', status: 'ativa', nota: 'Endereço que está no Linktree' },
+    { id: 'vp', nome: 'Vicente Pires', insta: '@thewaybjj', endereco: 'Rua 3, Vicente Pires — Brasília/DF (número a confirmar)', mapa: 'Rua 3, Vicente Pires, Brasília - DF', status: 'ativa' },
     { id: 'samambaia', nome: 'THE WAY Samambaia', insta: '@thewaybjj', endereco: 'Sede própria — em construção', status: 'em-breve' }
   ],
 
-  // Grade de exemplo, montada a partir do app atual (quarta-feira) e do post "Grade The Way".
-  // dia: 1=segunda ... 6=sábado
+  // Grade real enviada pela Walquíria (sugestões #001 Vicente Pires e #003 Gladius, 16/12/2026).
+  // dia: 1=segunda ... 6=sábado · acesso: 'aberto' | 'fechado' (como veio na sugestão) · fim: horário de término, quando informado
   grade: [
-    { dia: 2, hora: '12:00', turma: 'Treino Livre', nivel: 'adulto', unidade: 'gladius' },
-    { dia: 2, hora: '19:15', turma: 'Iniciante', nivel: 'adulto', unidade: 'gladius' },
-    { dia: 2, hora: '20:30', turma: 'Avançado', nivel: 'adulto', unidade: 'gladius' },
-    { dia: 4, hora: '16:30', turma: 'Treino Livre', nivel: 'adulto', unidade: 'vp' },
-    { dia: 4, hora: '19:15', turma: 'Iniciante', nivel: 'adulto', unidade: 'vp' },
-    { dia: 4, hora: '20:30', turma: 'Avançado', nivel: 'adulto', unidade: 'vp' },
-    { dia: 5, hora: '12:00', turma: 'Open Mat', nivel: 'adulto', unidade: 'gladius' },
-    { dia: 5, hora: '19:15', turma: 'Infantil', nivel: 'infantil', unidade: 'gladius' },
-    { dia: 5, hora: '20:30', turma: 'Avançado', nivel: 'adulto', unidade: 'gladius' }
+    { dia: 1, hora: '06:00', turma: 'Adulto', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
+    { dia: 1, hora: '12:00', turma: 'Adulto', nivel: 'adulto', unidade: 'vp', acesso: 'fechado' },
+    { dia: 1, hora: '16:30', turma: 'Drill', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
+    { dia: 1, hora: '19:15', turma: 'Infantil', nivel: 'infantil', unidade: 'vp' },
+    { dia: 1, hora: '20:00', turma: 'Adulto', nivel: 'adulto', unidade: 'gladius' },
+    { dia: 1, hora: '20:30', turma: 'Adulto avançado', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
+    { dia: 2, hora: '08:30', turma: 'No-Gi', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
+    { dia: 2, hora: '17:30', fim: '18:30', turma: 'Feminino', nivel: 'adulto', unidade: 'vp', feminino: true },
+    { dia: 2, hora: '19:00', turma: 'Open Mat adulto', nivel: 'adulto', unidade: 'vp' },
+    { dia: 2, hora: '19:00', turma: 'Infantil', nivel: 'infantil', unidade: 'gladius' },
+    { dia: 2, hora: '20:00', turma: 'Adulto iniciante', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
+    { dia: 2, hora: '20:00', turma: 'Adulto', nivel: 'adulto', unidade: 'gladius' },
+    { dia: 3, hora: '06:00', turma: 'Adulto', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
+    { dia: 3, hora: '12:00', turma: 'Adulto', nivel: 'adulto', unidade: 'vp', acesso: 'fechado' },
+    { dia: 3, hora: '16:30', turma: 'Drill', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
+    { dia: 3, hora: '19:15', turma: 'Infantil', nivel: 'infantil', unidade: 'vp' },
+    { dia: 3, hora: '20:00', turma: 'Adulto', nivel: 'adulto', unidade: 'gladius' },
+    { dia: 3, hora: '20:30', turma: 'Adulto avançado', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
+    { dia: 4, hora: '08:30', turma: 'No-Gi', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
+    { dia: 4, hora: '17:30', fim: '18:30', turma: 'Feminino', nivel: 'adulto', unidade: 'vp', feminino: true },
+    { dia: 4, hora: '19:00', turma: 'Open Mat adulto', nivel: 'adulto', unidade: 'vp' },
+    { dia: 4, hora: '19:00', turma: 'Infantil', nivel: 'infantil', unidade: 'gladius' },
+    { dia: 4, hora: '20:00', turma: 'Adulto iniciante', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
+    { dia: 4, hora: '20:00', turma: 'Adulto', nivel: 'adulto', unidade: 'gladius' },
+    { dia: 5, hora: '06:00', turma: 'Open Mat', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
+    { dia: 5, hora: '12:00', turma: 'Adulto', nivel: 'adulto', unidade: 'vp', acesso: 'fechado' },
+    { dia: 5, hora: '18:15', turma: 'Infantil', nivel: 'infantil', unidade: 'vp' },
+    { dia: 5, hora: '19:30', turma: 'Open Mat (aberto a convidados)', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' }
   ],
 
   planos: [
-    { id: 'adulto', nome: 'Adulto', preco: 150, periodo: '/mês', itens: ['Treinos ilimitados na grade', 'App com agenda, check-in e evolução', 'Pix com baixa automática'], destaque: true },
-    { id: 'dependente', nome: 'Filho de aluno', preco: 100, periodo: '/mês por filho', itens: ['Valor especial para filhos de aluno', 'Uma mensalidade só para a família', 'Pais acompanham tudo no app'] },
-    { id: 'outros', nome: 'Infantil e outros', preco: null, periodo: '/mês', itens: ['Infantil sem responsável matriculado', 'Aula avulsa / diária', 'Valores a confirmar com o professor'] }
+    { id: 'anual', nome: 'Plano anual', preco: 157.9, periodo: '/mês', itens: ['Compromisso de 12 meses', 'Treinos ilimitados na grade', 'App com agenda, check-in e evolução', 'Pix com baixa automática'], destaque: true },
+    { id: 'mensal', nome: 'Plano mensal', preco: 257.9, periodo: '/mês', itens: ['Sem fidelidade', 'Treinos ilimitados na grade', 'App com agenda, check-in e evolução'] },
+    { id: 'familia', nome: 'Plano família', preco: null, periodo: '/mês', itens: ['Para mais de uma pessoa da família', 'Uma mensalidade só', 'Valores a confirmar com o professor'] },
+    { id: 'dependente', nome: 'Filho de aluno', preco: 100, periodo: '/mês por filho', itens: ['Valor especial para filhos de aluno', 'Pais acompanham tudo no app'] }
   ],
-  // Valores informados: adulto R$ 150 e filho R$ 100 (regra do desconto a confirmar). Outras formas de pagamento: a definir.
-  precos: { adulto: 150, dependente: 100 },
+  // Sugestão #005 (16/12/2026): anual R$ 157,90/mês, mensal R$ 257,90, filho de aluno mantido em R$ 100, plano família sem valor ainda.
+  precos: { adulto: 157.9, anual: 157.9, mensal: 257.9, dependente: 100 },
+
+  // Sugestão #007: aba de modalidades. Horários do Muay Thai a confirmar.
+  modalidades: [
+    { nome: 'Jiu-jitsu', texto: 'Com kimono, para todos os níveis: iniciante, avançado, drill e open mat.', grade: true },
+    { nome: 'No-Gi', texto: 'Jiu-jitsu sem kimono, com rash guard e bermuda.', grade: true },
+    { nome: 'Feminino', texto: 'Turma só para mulheres.', grade: true },
+    { nome: 'Infantil', texto: 'Coordenação, disciplina e confiança, com graduação infantil.', grade: true },
+    { nome: 'Muay Thai', texto: 'Horários e professor a confirmar.', grade: false }
+  ],
 
   professores: [
     { nome: 'Professor responsável', faixa: 'preta', texto: 'Nome, graduação, linhagem e títulos — a preencher com o professor.' },
@@ -88,7 +117,7 @@ window.DB = {
     unidade: 'vp',
     desde: '2026-03-17',
     dependentes: [{ nome: 'Filho(a) Demonstração', faixa: 'cinza', grau: 2 }],
-    composicao: [['Você — plano Adulto', 150], ['Filho(a) Demonstração — filho de aluno', 100]]
+    composicao: [['Você — plano anual', 157.9], ['Filho(a) Demonstração — filho de aluno', 100]]
   },
 
   historicoGraduacoes: [
@@ -97,15 +126,15 @@ window.DB = {
   ],
 
   pagamentos: [
-    { ref: 'Abr/2026', venc: '2026-04-10', valor: 250, pago: '2026-04-20', via: 'Pix' },
-    { ref: 'Mai/2026', venc: '2026-05-10', valor: 250, pago: '2026-05-13', via: 'Pix' },
-    { ref: 'Jun/2026', venc: '2026-06-10', valor: 250, pago: '2026-06-18', via: 'Pix' },
-    { ref: 'Jul/2026', venc: '2026-07-10', valor: 250, pago: '2026-07-15', via: 'Pix' },
-    { ref: 'Ago/2026', venc: '2026-08-10', valor: 250, pago: '2026-08-10', via: 'Pix' },
-    { ref: 'Set/2026', venc: '2026-09-10', valor: 250, pago: '2026-09-18', via: 'Pix' },
-    { ref: 'Out/2026', venc: '2026-10-10', valor: 250, pago: '2026-10-09', via: 'Pix' },
-    { ref: 'Nov/2026', venc: '2026-11-10', valor: 250, pago: null, via: null },
-    { ref: 'Dez/2026', venc: '2026-12-10', valor: 250, pago: null, via: null }
+    { ref: 'Abr/2026', venc: '2026-04-10', valor: 257.9, pago: '2026-04-20', via: 'Pix' },
+    { ref: 'Mai/2026', venc: '2026-05-10', valor: 257.9, pago: '2026-05-13', via: 'Pix' },
+    { ref: 'Jun/2026', venc: '2026-06-10', valor: 257.9, pago: '2026-06-18', via: 'Pix' },
+    { ref: 'Jul/2026', venc: '2026-07-10', valor: 257.9, pago: '2026-07-15', via: 'Pix' },
+    { ref: 'Ago/2026', venc: '2026-08-10', valor: 257.9, pago: '2026-08-10', via: 'Pix' },
+    { ref: 'Set/2026', venc: '2026-09-10', valor: 257.9, pago: '2026-09-18', via: 'Pix' },
+    { ref: 'Out/2026', venc: '2026-10-10', valor: 257.9, pago: '2026-10-09', via: 'Pix' },
+    { ref: 'Nov/2026', venc: '2026-11-10', valor: 257.9, pago: null, via: null },
+    { ref: 'Dez/2026', venc: '2026-12-10', valor: 257.9, pago: null, via: null }
   ],
 
   // Alunos fictícios para o painel do professor

@@ -160,7 +160,7 @@ body.standalone .site-header { top: 0; }
 .slot.infantil { border-left-color: var(--warn); }
 .slot b { font-size: 18px; display: block; }
 .slot span { font-size: 14px; display: block; }
-.slot small { color: var(--muted); font-size: 12px; }
+.slot small { color: var(--muted); font-size: 12px; display: block; }
 @media (max-width: 900px) { .grade { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 560px) { .grade { grid-template-columns: 1fr 1fr; } }
 
@@ -464,3 +464,12 @@ body.route-app .chat-fab, body.route-app .chat { display: none; }
 .al-filtros { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
 .al-filtros select { background: var(--ink); color: var(--cream); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; font: inherit; font-size: 14px; }
 .al-nome { background: none; border: 0; color: inherit; font: inherit; font-weight: 700; text-align: left; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- grade real e modalidades (v0.7) ---------- */
+.slot b em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 6px; }
+.slot.feminino { border-left-color: #C2569B; }
+.slot .acesso { display: inline-block; font-style: normal; font-size: 11px; font-weight: 800; border-radius: 99px; padding: 1px 8px; margin: 4px 0 2px; }
+.slot .acesso.aberto { background: rgba(47,163,107,.18); color: #4fd194; }
+.slot .acesso.fechado { background: rgba(224,75,75,.16); color: #ff8a8a; }
+.modalidade h3 { margin-top: 0; }
+.link-seta { font-weight: 700; text-decoration: none; color: var(--cream); }

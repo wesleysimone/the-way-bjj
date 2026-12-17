@@ -7,11 +7,11 @@ window.Site = (function () {
   function gradeHTML() {
     const itens = DB.grade.filter((g) =>
       (filtroUnidade === 'todas' || g.unidade === filtroUnidade) &&
-      (filtroPublico === 'todos' || g.nivel === filtroPublico));
+      (filtroPublico === 'todos' || (filtroPublico === 'feminino' ? g.feminino : g.nivel === filtroPublico)));
     return [1, 2, 3, 4, 5, 6].map((d) => {
       const doDia = itens.filter((g) => g.dia === d);
       return `<div class="grade-col"><h4>${DIAS_LONGO[d]}</h4>${doDia.length ? doDia.map((g) => `
-        <div class="slot ${g.nivel}"><b>${g.hora}</b><span>${esc(g.turma)}</span><small>${esc(unidade(g.unidade).nome)}</small></div>`).join('')
+        <div class="slot ${g.nivel}${g.feminino ? ' feminino' : ''}"><b>${g.hora}${g.fim ? `<em>às ${g.fim}</em>` : ''}</b><span>${esc(g.turma)}</span>${g.acesso ? `<i class="acesso ${g.acesso}">${g.acesso === 'aberto' ? 'Aberto' : 'Fechado'}</i>` : ''}<small>${esc(unidade(g.unidade).nome)}</small></div>`).join('')
         : '<p class="muted" style="font-size:13px">—</p>'}</div>`;
     }).join('');
   }
@@ -22,7 +22,7 @@ window.Site = (function () {
     <header class="site-header"><div class="wrap">
       <a class="brand" href="#/"><img src="${logo}" alt="Logo The Way"><b>THE WAY</b></a>
       <nav class="site-nav" id="site-nav">
-        <a href="#/site/sobre">A escola</a><a href="#/site/unidades">Unidades</a><a href="#/site/grade">Horários</a>
+        <a href="#/site/sobre">A escola</a><a href="#/site/modalidades">Modalidades</a><a href="#/site/unidades">Unidades</a><a href="#/site/grade">Horários</a>
         <a href="#/site/planos">Planos</a><a href="#/site/app">App</a><a href="#/site/regras">Regras</a><a href="#/site/faq">Dúvidas</a>
         <a href="#/app/inicio" class="nav-mobile-only">Área do aluno →</a>
       </nav>
@@ -61,7 +61,13 @@ window.Site = (function () {
       </div>
     </div></section>
 
-    <section class="section alt" id="unidades"><div class="wrap">
+    <section class="section alt" id="modalidades"><div class="wrap">
+      <div class="section-head"><div><div class="eyebrow">O que você pode treinar</div><h2>Modalidades</h2></div></div>
+      <div class="cards">${DB.modalidades.map((m) => `
+        <div class="card modalidade"><h3>${esc(m.nome)}</h3><p class="muted">${esc(m.texto)}</p>${m.grade ? '<a class="link-seta" href="#/site/grade">Ver horários →</a>' : '<span class="chip warn">Em breve na grade</span>'}</div>`).join('')}</div>
+    </div></section>
+
+    <section class="section" id="unidades"><div class="wrap">
       <div class="section-head"><div><div class="eyebrow">Onde treinar</div><h2>Unidades</h2></div></div>
       <div class="cards">${u.map((x) => `
         <div class="card unit ${x.status === 'em-breve' ? 'soon' : ''}" data-rotulo="Unidade ${esc(x.nome)}">
@@ -79,20 +85,20 @@ window.Site = (function () {
       <p class="muted" style="font-size:13px;margin-top:14px">“Como chegar” abre o Google Maps (app ou site) já com a rota até a unidade — é só tocar em <b>Iniciar</b>.</p>
     </div></section>
 
-    <section class="section" id="grade"><div class="wrap">
+    <section class="section alt" id="grade"><div class="wrap">
       <div class="section-head"><div><div class="eyebrow">Grade horária</div><h2>Horários</h2></div>
-        <span class="chip warn">Grade de exemplo — confirmar com o professor</span></div>
+        <span class="chip">Aberto: aula aberta · Fechado: turma fechada</span></div>
       <div class="filters" id="f-unid">
         <button class="filter ${filtroUnidade === 'todas' ? 'on' : ''}" data-u="todas">Todas as unidades</button>
         ${u.filter((x) => x.status === 'ativa').map((x) => `<button class="filter ${filtroUnidade === x.id ? 'on' : ''}" data-u="${x.id}">${esc(x.nome)}</button>`).join('')}
       </div>
       <div class="filters" id="f-pub">
-        ${[['todos', 'Todos'], ['adulto', 'Adulto'], ['infantil', 'Infantil']].map(([k, n]) => `<button class="filter ${filtroPublico === k ? 'on' : ''}" data-p="${k}">${n}</button>`).join('')}
+        ${[['todos', 'Todos'], ['adulto', 'Adulto'], ['infantil', 'Infantil'], ['feminino', 'Feminino']].map(([k, n]) => `<button class="filter ${filtroPublico === k ? 'on' : ''}" data-p="${k}">${n}</button>`).join('')}
       </div>
       <div class="grade" id="grade-box">${gradeHTML()}</div>
     </div></section>
 
-    <section class="section alt" id="professores"><div class="wrap">
+    <section class="section" id="professores"><div class="wrap">
       <div class="section-head"><div><div class="eyebrow">Equipe</div><h2>Professores</h2></div></div>
       <div class="cards">${DB.professores.map((p) => `
         <div class="card"><div class="a-row" style="margin-bottom:12px"><div class="av" style="width:56px;height:56px;background:var(--blue)">${ic('user', 26)}</div>
@@ -100,7 +106,7 @@ window.Site = (function () {
         <p class="muted" style="margin:0">${esc(p.texto)}</p></div>`).join('')}</div>
     </div></section>
 
-    <section class="section" id="planos"><div class="wrap">
+    <section class="section alt" id="planos"><div class="wrap">
       <div class="section-head"><div><div class="eyebrow">Planos</div><h2>Comece hoje</h2></div><p class="muted">Primeira aula grátis. Sem taxa de matrícula (a confirmar).</p></div>
       <div class="cards">${DB.planos.map((p) => `
         <div class="card plano ${p.destaque ? 'destaque' : ''}">
@@ -111,7 +117,7 @@ window.Site = (function () {
         </div>`).join('')}</div>
     </div></section>
 
-    <section class="section alt" id="app"><div class="wrap app-promo">
+    <section class="section" id="app"><div class="wrap app-promo">
       <div>
         <div class="eyebrow">App The Way</div><h2>Seu treino<br>na palma da mão</h2>
         <ul class="muted" style="font-size:17px;line-height:2">
@@ -132,12 +138,12 @@ window.Site = (function () {
       </a>
     </div></section>
 
-    <section class="section" id="regras"><div class="wrap">
+    <section class="section alt" id="regras"><div class="wrap">
       <div class="section-head"><div><div class="eyebrow">Respeito ao tatame</div><h2>Regras do tatame</h2></div></div>
       <ol class="regras">${DB.regras.map((r) => `<li>${esc(r)}</li>`).join('')}</ol>
     </div></section>
 
-    <section class="section alt faq" id="faq"><div class="wrap" style="max-width:820px">
+    <section class="section faq" id="faq"><div class="wrap" style="max-width:820px">
       <div class="section-head"><div><div class="eyebrow">Dúvidas</div><h2>Perguntas frequentes</h2></div></div>
       ${[
         ['Nunca treinei. Posso começar?', 'Sim! A maioria dos alunos começou do zero. A aula experimental é grátis e você treina no seu ritmo.'],

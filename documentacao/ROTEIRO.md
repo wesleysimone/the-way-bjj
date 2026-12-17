@@ -5,7 +5,7 @@
 - **PWA própria** (não app de loja, não continuar no BJJ Control). Motivos: sem taxa de loja, uma base de código, atualização instantânea, marca própria.
 - **Cores do logo prevalecem:** azul-petróleo `#224B66`, creme `#F4F0E4`, preto `#0B0F13`.
 - Site, app do aluno e painel do professor são **um único sistema**.
-- **Valores (informados pelo Wesley):** adulto **R$ 150/mês**, filho de aluno **R$ 100/mês** (regra exata do desconto a confirmar). Pagamento: **Pix** por enquanto. Outras formas (cartão, boleto, recorrência) **a definir**.
+- **Valores (sugestão #005, 16/12/2026):** plano anual **R$ 157,90/mês**, mensal **R$ 257,90/mês**, filho de aluno **R$ 100/mês**, plano família a definir. Antes: adulto R$ 150 (regra exata do desconto a confirmar). Pagamento: **Pix** por enquanto. Outras formas (cartão, boleto, recorrência) **a definir**.
 - **Presença:** agendamento + **foto da turma com reconhecimento facial** (ver [RECONHECIMENTO-FACIAL.md](RECONHECIMENTO-FACIAL.md)), com QR/toque manual como alternativa.
 
 ## Fases
@@ -20,6 +20,7 @@
 | 0.5.1 | Base compartilhada trocada para **MySQL + PHP** (sem mensalidade extra; roda em HostGator/Hostinger). API testada (39/39) e site ligado a ela | ✅ publicado (v0.5.1) |
 | 0.5.2 | Correções achadas na verificação: janelas da central de sugestões ficavam atrás dela (Enviar e Administrador não respondiam); confirmações agora são do próprio app (a do navegador some no app instalado); WhatsApp abre no toque; instruções de instalar no computador; teste automático do Enviar (29/29) | ✅ publicado (v0.5.2) |
 | 0.6.0 | Hammer retirada. Importação da planilha de alunos no aparelho (sem publicar nomes), por unidade e turma, com faixas infantis mistas. Foto da turma com quadrados e “Quem é?”, autorização por aluno e confirmação quando há dúvida. Cópia de segurança e carga para MySQL | ✅ publicado (v0.6.0) |
+| 0.7.0 | Sugestões da Walquíria: grade real de Vicente Pires e Gladius (aberto/fechado, turma feminina), Vicente Pires na Rua 3, planos anual/mensal/família/filho, seção Modalidades com Muay Thai | ✅ publicado (v0.7.0) |
 | 1 | Ajustes do protótipo com as sugestões do professor | ⏳ aguardando feedback |
 | 2 | MVP real: login, grade/agenda, check-in QR, graduação, painel, Pix com baixa manual no painel | — |
 | 3 | Pix automático (gateway + webhook) + lembretes | — |
@@ -43,7 +44,9 @@
 
 ## A confirmar com o professor
 
-- [ ] Endereço de cada unidade (Gladius, Vicente Pires) e qual é a do Linktree
+- [ ] Endereço completo: Gladius e número da Rua 3 em Vicente Pires
+- [ ] Plano família (valor e regra), significado de “aberto/fechado” na grade, horários do Muay Thai, Samambaia já funciona?
+- [ ] Fotos de medalhas e competidores (#004); nome, foto e currículo de professores e instrutores (#006)
 - [ ] Grade real de cada unidade (a do protótipo é exemplo)
 - [ ] Preços: confirmar regra do filho (R$ 100) e definir infantil sem responsável, matrícula, avulsa
 - [ ] Formas de pagamento além do Pix

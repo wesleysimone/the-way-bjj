@@ -1,7 +1,7 @@
 /* Núcleo do protótipo: rotas, armazenamento, ícones, sugestões do professor,
  * agente de atendimento (simulado) e atualização automática do PWA. */
 (function () {
-  const VERSAO = '0.6.0';
+  const VERSAO = '0.7.0';
 
   // ---------- armazenamento seguro (localStorage pode falhar em aba anônima) ----------
   const store = {
@@ -288,7 +288,7 @@
       if (p === 'unidade') {
         const u = DB.unidades.find((x) => t.includes(x.nome.toLowerCase().split(' ')[0])) || DB.unidades[0];
         this.dados.unidade = u;
-        const op = DB.grade.filter((g) => g.unidade === u.id && g.nivel === this.dados.publico && !/open|livre|drill/i.test(g.turma)).slice(0, 4);
+        const op = DB.grade.filter((g) => g.unidade === u.id && g.nivel === this.dados.publico && g.acesso !== 'fechado' && !g.feminino && !/open|livre|drill/i.test(g.turma)).slice(0, 4);
         const ops = op.map((g) => `${DIAS[g.dia]} ${g.hora} · ${g.turma}`);
         this.passo = 'horario';
         if (!ops.length) return this.bot(`Os horários dessa turma em ${u.nome} ainda estão sendo confirmados. Posso deixar anotado e o professor combina com você?`, ['Horário a combinar']);
@@ -309,12 +309,12 @@
       if (t.includes('experimental') || t.includes('agendar') || t.includes('aula grátis')) { this.passo = 'nome'; return this.bot('Bora treinar! 💪 A primeira aula é por nossa conta.\nQual é o seu nome?'); }
       if (t.includes('hor') || t.includes('grade')) {
         const hoje = new Date().getDay() || 1;
-        const l = DB.grade.filter((g) => g.dia === hoje).map((g) => `• ${g.hora} — ${g.turma} (${unidade(g.unidade).nome})`).join('\n');
+        const l = DB.grade.filter((g) => g.dia === hoje).map((g) => `• ${g.hora} — ${g.turma}${g.acesso === 'fechado' ? ' (fechado)' : ''} (${unidade(g.unidade).nome})`).join('\n');
         return this.bot(`Hoje (${DIAS_LONGO[hoje]}):\n${l || 'sem aulas'}\n\nA grade completa está no site, filtrando por unidade.`, ['Aula experimental', 'Valores']);
       }
-      if (t.includes('valor') || t.includes('preço') || t.includes('preco') || t.includes('plano') || t.includes('quanto')) return this.bot(`Adulto: ${brl(DB.precos.adulto)}/mês com treinos ilimitados.\nFilho de aluno: ${brl(DB.precos.dependente)}/mês.\nOutros planos (infantil, avulsa): a confirmar.\nPagamento por Pix direto no app, com confirmação automática.`, ['Aula experimental', 'Onde fica?']);
+      if (t.includes('valor') || t.includes('preço') || t.includes('preco') || t.includes('plano') || t.includes('quanto')) return this.bot(`Plano anual: ${brl(DB.precos.anual)}/mês.\nPlano mensal: ${brl(DB.precos.mensal)}/mês.\nFilho de aluno: ${brl(DB.precos.dependente)}/mês.\nPlano família: valor com o professor.\nTreinos ilimitados na grade.\nPagamento por Pix direto no app, com confirmação automática.`, ['Aula experimental', 'Onde fica?']);
       if (t.includes('onde') || t.includes('endere') || t.includes('local')) return this.bot(DB.unidades.map((u) => `📍 ${u.nome}: ${u.endereco}`).join('\n'), ['Aula experimental', 'Horários']);
-      if (t.includes('infantil') || t.includes('criança') || t.includes('filho')) return this.bot('Temos turmas infantis (os horários de cada unidade estão na grade). Trabalhamos disciplina, coordenação e respeito, com graduação infantil. Quer agendar uma aula experimental para a criança?', ['Aula experimental', 'Valores']);
+      if (t.includes('infantil') || t.includes('criança') || t.includes('filho')) return this.bot('Temos turmas infantis em Vicente Pires (seg e qua 19:15, sex 18:15) e na Gladius (ter e qui 19:00). Trabalhamos disciplina, coordenação e respeito, com graduação infantil. Quer agendar uma aula experimental para a criança?', ['Aula experimental', 'Valores']);
       return this.bot('Entendi! Na versão real, eu (a IA) respondo qualquer dúvida com base nas informações da escola, e passo para o professor quando precisar. Posso ajudar com:', ['Aula experimental', 'Horários', 'Valores', 'Onde fica?']);
     }
   };

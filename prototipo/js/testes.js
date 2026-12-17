@@ -148,9 +148,17 @@ window.Testes = (function () {
       await h.clicar('#f-pub [data-p="infantil"]', 'Infantil');
       const slots = $$('#grade-box .slot'); h.ok(slots.length > 0 && slots.every((s) => s.classList.contains('infantil')), 'Esperava só turmas infantis');
       await h.clicar('#f-pub [data-p="todos"]', 'Todos'); } },
-    { modulo: 'Planos', nome: 'Valores aparecem (R$ 150 e R$ 100)', async fn(h) {
+    { modulo: 'Planos', nome: 'Valores aparecem (anual, mensal, família e filho)', async fn(h) {
       await h.ir('#/site/planos', 'Planos'); await h.ver('#planos .preco', 'preços');
-      const t = h.texto('#planos'); h.ok(/R\$\s*150/.test(t) && /R\$\s*100/.test(t), 'Esperava ver R$ 150 e R$ 100'); } },
+      const t = h.texto('#planos'); h.ok(/157,90/.test(t) && /257,90/.test(t) && /R\$\s*100/.test(t) && /família/i.test(t), 'Esperava ver R$ 157,90, R$ 257,90, R$ 100 e o plano família'); } },
+    { modulo: 'Horários', nome: 'Grade real: aberto/fechado e turma feminina', async fn(h) {
+      await h.ir('#/site/grade', 'Horários'); await h.clicar('#f-pub [data-p="feminino"]', 'Feminino');
+      const slots = $$('#grade-box .slot'); h.ok(slots.length === 2 && slots.every((s) => /17:30/.test(s.innerText) && /18:30/.test(s.innerText)), 'Esperava o Feminino às 17:30 (até 18:30) na terça e na quinta');
+      await h.clicar('#f-pub [data-p="todos"]', 'Todos');
+      h.ok($$('#grade-box .acesso.fechado').length === 3 && $$('#grade-box .acesso.aberto').length >= 10, 'Esperava as aulas marcadas como Aberto e Fechado'); } },
+    { modulo: 'Modalidades', nome: 'Modalidades com Muay Thai', async fn(h) {
+      await h.ir('#/site/modalidades', 'Modalidades'); await h.ver('#modalidades .card', 'modalidades');
+      h.ok(/Muay Thai/.test(h.texto('#modalidades')), 'Esperava o Muay Thai na lista'); } },
     { modulo: 'Site', nome: 'Perguntas frequentes abrem', async fn(h) {
       await h.ir('#/site/faq', 'Dúvidas'); const d = await h.ver('#faq details', 'primeira pergunta');
       await h.clicar('#faq details summary', 'primeira pergunta'); h.ok(d.open, 'Esperava a resposta aberta'); } },
@@ -219,7 +227,7 @@ window.Testes = (function () {
     { modulo: 'Planos', nome: 'Esconder valores no painel reflete no site', async fn(h) {
       await h.ir('#/admin/financeiro', 'Painel › Financeiro'); await h.clicar('#tg-precos', 'Mostrar valores no site');
       await h.ir('#/site/planos', 'Site › Planos'); await h.ver('#planos .preco', 'preços');
-      const esc_ = !store.get('mostrarPrecos', true); h.ok(esc_ ? /Consulte/.test(h.texto('#planos')) && !/R\$\s*150/.test(h.texto('#planos')) : /R\$\s*150/.test(h.texto('#planos')), 'Esperava o site obedecer à configuração');
+      const esc_ = !store.get('mostrarPrecos', true); h.ok(esc_ ? /Consulte/.test(h.texto('#planos')) && !/157,90/.test(h.texto('#planos')) : /157,90/.test(h.texto('#planos')), 'Esperava o site obedecer à configuração');
       await h.ir('#/admin/financeiro', 'Painel › Financeiro'); await h.clicar('#tg-precos', 'Mostrar valores no site (voltar)'); } },
     { modulo: 'Agente / WhatsApp', nome: 'Ligar e desligar automação', async fn(h) {
       await h.ir('#/admin/automacoes', 'Painel › Automações'); const t = await h.achar('[data-auto]'); const antes = t.classList.contains('on');
@@ -323,7 +331,7 @@ window.Testes = (function () {
     Object.assign(window, { open: orig.open, confirm: orig.confirm, prompt: orig.prompt, alert: orig.alert }); window.__twSemDialogos = false;
     document.body.classList.remove('testando');
     try { App.Agente.toggle(false); } catch (e) { }
-    $$('.modal-bg').forEach((m) => m.remove()); Sugestoes.fechar();
+    $$('.modal-bg').forEach((m) => m.remove()); Sugestoes.fechar(); Sugestoes.carregar(true).then(() => App.render()); // contador volta ao real
     location.hash = orig.hash || '#/'; App.render();
     painel.remove(); rodando = false;
 

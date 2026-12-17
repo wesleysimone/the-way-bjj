@@ -152,7 +152,7 @@ window.Aluno = (function () {
     const pg = pagos();
     const lista = DB.pagamentos.map((p) => ({ ...p, pago: p.pago || (pg.includes(p.ref) ? new Date().toISOString().slice(0, 10) : null), via: p.via || (pg.includes(p.ref) ? 'Pix (automático)' : null) }));
     const aberto = lista.filter((p) => !p.pago);
-    return `${topo('Mensalidades', 'Adulto ' + brl(150) + ' + filho ' + brl(100))}<div class="app-body">
+    return `${topo('Mensalidades', 'Plano anual ' + brl(DB.precos.anual) + ' + filho ' + brl(DB.precos.dependente))}<div class="app-body">
       ${aberto.length ? aberto.slice(0, 1).map((p) => { const late = new Date(p.venc) < new Date(); return `
         <div class="a-card pay-due ${late ? 'late' : ''}"><div class="a-row" style="justify-content:space-between"><b>${p.ref}</b>${late ? '<span class="chip danger" style="background:#FDE3E3;color:#B42323">Em atraso</span>' : '<span class="chip blue" style="background:#E3EEF6;color:var(--blue)">Em aberto</span>'}</div>
           <div style="font-size:34px;font-weight:800;margin:6px 0">${brl(p.valor)}</div><div class="a-muted">Vencimento ${dataBR(p.venc)}</div>
