@@ -4,20 +4,25 @@ window.Site = (function () {
   let filtroUnidade = 'todas';
   let filtroPublico = 'todos';
 
+  const ativas = () => DB.unidades.filter((x) => x.status === 'ativa');
+  const ACESSO = { aberto: 'Aberto', convidados: 'Só convidados' };
+
   function gradeHTML() {
+    const umaSo = ativas().length === 1;
     const itens = DB.grade.filter((g) =>
       (filtroUnidade === 'todas' || g.unidade === filtroUnidade) &&
       (filtroPublico === 'todos' || (filtroPublico === 'feminino' ? g.feminino : g.nivel === filtroPublico)));
-    return [1, 2, 3, 4, 5, 6].map((d) => {
+    // só os dias que têm aula (hoje não há aula no sábado)
+    return [1, 2, 3, 4, 5, 6].filter((d) => DB.grade.some((g) => g.dia === d)).map((d) => {
       const doDia = itens.filter((g) => g.dia === d);
       return `<div class="grade-col"><h4>${DIAS_LONGO[d]}</h4>${doDia.length ? doDia.map((g) => `
-        <div class="slot ${g.nivel}${g.feminino ? ' feminino' : ''}"><b>${g.hora}${g.fim ? `<em>às ${g.fim}</em>` : ''}</b><span>${esc(g.turma)}</span>${g.acesso ? `<i class="acesso ${g.acesso}">${g.acesso === 'aberto' ? 'Aberto' : 'Fechado'}</i>` : ''}<small>${esc(unidade(g.unidade).nome)}</small></div>`).join('')
+        <div class="slot ${g.nivel}${g.feminino ? ' feminino' : ''}"><b>${g.hora}${g.fim ? `<em>às ${g.fim}</em>` : ''}</b><span>${esc(g.turma)}</span>${g.acesso ? `<i class="acesso ${g.acesso}">${ACESSO[g.acesso] || esc(g.acesso)}</i>` : ''}${g.obs ? `<small>${esc(g.obs)}</small>` : umaSo ? '' : `<small>${esc(unidade(g.unidade).nome)}</small>`}</div>`).join('')
         : '<p class="muted" style="font-size:13px">—</p>'}</div>`;
     }).join('');
   }
 
   function render() {
-    const u = DB.unidades;
+    const u = DB.unidades.filter((x) => x.status !== 'interna');
     return `
     <header class="site-header"><div class="wrap">
       <a class="brand" href="#/"><img src="${logo}" alt="Logo The Way"><b>THE WAY</b></a>
@@ -40,7 +45,7 @@ window.Site = (function () {
           <a class="btn btn-ghost" href="#/site/grade">Ver horários</a>
         </div>
         <div class="hero-badges">
-          <span class="chip">${ic('pin', 14)} ${u.filter((x) => x.status === 'ativa').length} unidades + sede própria chegando</span>
+          <span class="chip">${ic('pin', 14)} ${ativas().map((x) => esc(x.nome)).join(' · ')} + sede própria chegando</span>
           <span class="chip">${ic('kid', 14)} Turmas infantis</span>
           <span class="chip">${ic('medal', 14)} Equipe de competição</span>
         </div>
@@ -86,12 +91,12 @@ window.Site = (function () {
     </div></section>
 
     <section class="section alt" id="grade"><div class="wrap">
-      <div class="section-head"><div><div class="eyebrow">Grade horária</div><h2>Horários</h2></div>
-        <span class="chip">Aberto: aula aberta · Fechado: turma fechada</span></div>
-      <div class="filters" id="f-unid">
+      <div class="section-head"><div><div class="eyebrow">Grade horária${ativas().length === 1 ? ' · ' + esc(ativas()[0].nome) : ''}</div><h2>Horários</h2></div>
+        <p class="muted legenda-grade"><i class="acesso aberto">Aberto</i> qualquer aluno e aula experimental<br><i class="acesso convidados">Só convidados</i> faixas marrom e preta, a convite dos senseis</p></div>
+      ${ativas().length > 1 ? `<div class="filters" id="f-unid">
         <button class="filter ${filtroUnidade === 'todas' ? 'on' : ''}" data-u="todas">Todas as unidades</button>
-        ${u.filter((x) => x.status === 'ativa').map((x) => `<button class="filter ${filtroUnidade === x.id ? 'on' : ''}" data-u="${x.id}">${esc(x.nome)}</button>`).join('')}
-      </div>
+        ${ativas().map((x) => `<button class="filter ${filtroUnidade === x.id ? 'on' : ''}" data-u="${x.id}">${esc(x.nome)}</button>`).join('')}
+      </div>` : ''}
       <div class="filters" id="f-pub">
         ${[['todos', 'Todos'], ['adulto', 'Adulto'], ['infantil', 'Infantil'], ['feminino', 'Feminino']].map(([k, n]) => `<button class="filter ${filtroPublico === k ? 'on' : ''}" data-p="${k}">${n}</button>`).join('')}
       </div>
@@ -115,6 +120,7 @@ window.Site = (function () {
           <ul>${p.itens.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
           <button class="btn ${p.destaque ? 'btn-blue' : 'btn-ghost'} btn-block" data-exp>Agendar aula experimental</button>
         </div>`).join('')}</div>
+      ${DB.outrosPlanos ? `<p class="outros-planos">${ic('wallet', 18)} ${esc(DB.outrosPlanos)}</p>` : ''}
     </div></section>
 
     <section class="section" id="app"><div class="wrap app-promo">
@@ -133,8 +139,8 @@ window.Site = (function () {
         <div style="background:var(--blue);color:var(--cream);padding:22px 14px 16px"><div style="font-size:11px;opacity:.8">Olá,</div><b>Aluno</b>
           <div class="belt" style="background:#F5F5F2;margin-top:12px;height:20px"><div class="tarja"><i class="on"></i><i></i><i></i><i></i></div></div>
           <div class="progress" style="margin-top:12px"><div style="width:48%"></div></div><div style="font-size:11px;margin-top:6px">22 de 45 aulas para o 2º grau</div></div>
-        <div style="padding:12px"><div class="class-item" style="padding:10px"><div class="hora" style="font-size:15px;min-width:44px">20:30</div><div class="info"><b style="font-size:13px">Avançado</b><small style="font-size:11px">Gladius</small></div></div>
-        <div class="class-item infantil" style="padding:10px"><div class="hora" style="font-size:15px;min-width:44px">19:15</div><div class="info"><b style="font-size:13px">Infantil</b><small style="font-size:11px">Gladius</small></div></div></div>
+        <div style="padding:12px"><div class="class-item" style="padding:10px"><div class="hora" style="font-size:15px;min-width:44px">20:30</div><div class="info"><b style="font-size:13px">Avançado</b><small style="font-size:11px">Vicente Pires</small></div></div>
+        <div class="class-item infantil" style="padding:10px"><div class="hora" style="font-size:15px;min-width:44px">19:15</div><div class="info"><b style="font-size:13px">Infantil</b><small style="font-size:11px">Vicente Pires</small></div></div></div>
       </a>
     </div></section>
 

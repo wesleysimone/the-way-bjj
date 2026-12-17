@@ -154,7 +154,7 @@ body.standalone .site-header { top: 0; }
 .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
 .filter { border: 1.5px solid var(--line); background: transparent; color: var(--muted); padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: 14px; }
 .filter.on { background: var(--cream); color: var(--ink); border-color: var(--cream); }
-.grade { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .grade-col h4 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); }
 .slot { background: var(--ink-3); border: 1px solid var(--line); border-left: 4px solid var(--blue-300); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
 .slot.infantil { border-left-color: var(--warn); }
@@ -470,6 +470,12 @@ body.route-app .chat-fab, body.route-app .chat { display: none; }
 .slot.feminino { border-left-color: #C2569B; }
 .slot .acesso { display: inline-block; font-style: normal; font-size: 11px; font-weight: 800; border-radius: 99px; padding: 1px 8px; margin: 4px 0 2px; }
 .slot .acesso.aberto { background: rgba(47,163,107,.18); color: #4fd194; }
-.slot .acesso.fechado { background: rgba(224,75,75,.16); color: #ff8a8a; }
+.slot .acesso.convidados, .legenda-grade .acesso.convidados { background: rgba(224,75,75,.16); color: #ff8a8a; }
+.legenda-grade { margin: 0; font-size: 13px; line-height: 2; max-width: 420px; }
+.legenda-grade .acesso { display: inline-block; font-style: normal; font-size: 11px; font-weight: 800; border-radius: 99px; padding: 1px 8px; margin-right: 6px; }
+.legenda-grade .acesso.aberto { background: rgba(47,163,107,.18); color: #4fd194; }
+.outros-planos { display: flex; gap: 10px; align-items: center; justify-content: center; text-align: center; margin: 22px auto 0; max-width: 640px; padding: 14px 18px; border: 1px dashed rgba(245,239,227,.25); border-radius: 14px; font-size: 15px; }
 .modalidade h3 { margin-top: 0; }
 .link-seta { font-weight: 700; text-decoration: none; color: var(--cream); }
+.card.unit > .chip { align-self: flex-start; width: max-content; max-width: 100%; }
+.outros-planos svg { flex: none; width: 20px; height: 20px; }

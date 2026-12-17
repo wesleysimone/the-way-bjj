@@ -96,12 +96,12 @@ window.Aluno = (function () {
     const aulas = DB.grade.filter((g) => g.dia === dow && (unidadeSel === 'todas' || g.unidade === unidadeSel));
     const ativas = DB.unidades.filter((u) => u.status === 'ativa');
     return `${topo('Agenda', 'Escolha o dia e reserve sua vaga')}<div class="app-body">
-      <div class="seg">${[{ id: 'todas', nome: 'Todas' }, ...ativas].map((u) => `<button class="${unidadeSel === u.id ? 'on' : ''}" data-un="${u.id}">${esc(u.nome.replace(' Fight Club', ''))}</button>`).join('')}</div>
+      ${ativas.length > 1 ? `<div class="seg">${[{ id: 'todas', nome: 'Todas' }, ...ativas].map((u) => `<button class="${unidadeSel === u.id ? 'on' : ''}" data-un="${u.id}">${esc(u.nome.replace(' Fight Club', ''))}</button>`).join('')}</div>` : ''}
       ${aulas.length ? aulas.map((g) => {
         const k = chave(d.toDateString(), g); const ok = ag.some((a) => a.k === k);
         const vagas = 20 - ((g.hora.charCodeAt(1) * 7 + dow * 3) % 14);
-        return `<div class="class-item ${g.nivel}"><div class="hora">${g.hora}</div><div class="info"><b>${esc(g.turma)}</b><small>${esc(unidade(g.unidade).nome)} · ${vagas} vagas</small></div>
-          <button class="btn-agendar ${ok ? 'ok' : ''}" data-k="${esc(k)}" data-hora="${g.hora}" data-turma="${esc(g.turma)}" data-un2="${g.unidade}" data-diatxt="${(diaSel || 0) === 0 ? 'Hoje' : DIAS[dow] + ' ' + d.getDate()}">${ok ? '✓ Agendado' : 'Agendar'}</button></div>`;
+        return `<div class="class-item ${g.nivel}"><div class="hora">${g.hora}</div><div class="info"><b>${esc(g.turma)}</b><small>${g.acesso === 'convidados' ? 'Só convidados · ' + esc(g.obs || '') : esc(unidade(g.unidade).nome) + ' · ' + vagas + ' vagas'}</small></div>
+          ${g.acesso === 'convidados' && !ok ? '<span class="chip">Convite</span>' : `<button class="btn-agendar ${ok ? 'ok' : ''}" data-k="${esc(k)}" data-hora="${g.hora}" data-turma="${esc(g.turma)}" data-un2="${g.unidade}" data-diatxt="${(diaSel || 0) === 0 ? 'Hoje' : DIAS[dow] + ' ' + d.getDate()}">${ok ? '✓ Agendado' : 'Agendar'}</button>`}</div>`;
       }).join('') : `<div class="a-card" style="text-align:center"><b>Sem aulas neste dia/unidade</b><div class="a-muted">Tente outra unidade ou outro dia.</div></div>`}
       <p class="a-muted" style="text-align:center;font-size:12px;margin-top:16px">Você recebe um lembrete 2h antes. Não vai? Cancele e libere a vaga.</p>
     </div>`;

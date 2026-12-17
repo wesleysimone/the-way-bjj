@@ -120,8 +120,8 @@ window.Admin = (function () {
     const mp = store.get('mostrarPrecos', true);
     const semDados = '<div class="panel"><h3>Mensalidades ainda sem dados reais</h3><p class="muted" style="margin:0">A planilha não traz pagamentos. Para não mostrar valor inventado em nome de aluno, esta tela fica vazia até as mensalidades serem cadastradas.</p></div>';
     return `<h1>Financeiro</h1>
-      <div class="panel" style="display:flex;gap:14px;align-items:center;margin-top:14px"><div style="flex:1"><b>Mostrar valores no site</b><div class="muted" style="font-size:13px">${mp ? 'O site mostra os planos anual (R$ 157,90), mensal (R$ 257,90) e filho de aluno (R$ 100).' : 'O site mostra “Consulte” e o agente passa os valores na conversa.'}</div></div><button class="toggle ${mp ? 'on' : ''}" id="tg-precos" aria-label="Mostrar valores no site"></button></div>
-      ${Alunos.real() ? semDados : `<p class="muted">Pix com baixa automática — sem conferir extrato · Anual ${brl(V)} · Mensal ${brl(DB.precos.mensal)} · Filho de aluno ${brl(DB.precos.dependente)} · outras formas de pagamento: a definir</p>
+      <div class="panel" style="display:flex;gap:14px;align-items:center;margin-top:14px"><div style="flex:1"><b>Mostrar valores no site</b><div class="muted" style="font-size:13px">${mp ? 'O site mostra o plano anual (R$ 157,90/mês), filho de aluno (R$ 100) e família (Consulte). Mensal, trimestral e semestral ficam para o atendimento.' : 'O site mostra “Consulte” e o agente passa os valores na conversa.'}</div></div><button class="toggle ${mp ? 'on' : ''}" id="tg-precos" aria-label="Mostrar valores no site"></button></div>
+      ${Alunos.real() ? semDados : `<p class="muted">Pix com baixa automática — sem conferir extrato · Anual ${brl(V)} · Filho de aluno ${brl(DB.precos.dependente)} · outras formas de pagamento: a definir</p>
       <div class="kpis"><div class="kpi"><small>Previsto no mês</small><b>${brl(DB.alunos.length * V).replace(',00', '')}</b></div><div class="kpi"><small>Recebido</small><b>${brl((DB.alunos.length - atras.length - 1) * V).replace(',00', '')}</b></div><div class="kpi"><small>Em atraso</small><b style="color:#ff7a7a">${brl(atras.length * V).replace(',00', '')}</b></div></div>
       <div class="cols"><div class="panel"><h3>${ic('chart', 18)} Recebimentos (6 meses)</h3><div class="bars" style="margin-bottom:26px">${meses.map(([m, v]) => `<div style="height:${v / max * 100}%" title="${brl(v)}"><span>${m}</span></div>`).join('')}</div></div>
       <div class="panel"><h3>${ic('wallet', 18)} Em atraso</h3>${atras.map((a) => `<div class="presenca"><div class="av" style="background:${corAv(a.nome)}">${iniciais(a.nome)}</div><div style="flex:1"><b style="font-size:14px">${esc(a.nome)}</b><div class="muted" style="font-size:12px">Nov/2026 · ${brl(DB.precos.adulto)} · lembrete enviado pelo agente</div></div><button class="btn btn-ghost btn-sm" data-cobrar="${esc(a.nome)}">Reenviar Pix</button></div>`).join('')}</div></div>
@@ -146,7 +146,7 @@ window.Admin = (function () {
       <div><div class="panel"><h3>${ic('chat', 18)} Exemplo de conversa no WhatsApp</h3>
         <div style="background:#ECE5DD;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px">
           <div class="msg me">Oi, quanto custa o jiu-jitsu? Nunca treinei</div>
-          <div class="msg bot">Oss! 🥋 O plano anual sai por R$ 157,90 por mês e o mensal por R$ 257,90, com treinos ilimitados (filho de aluno: R$ 100). E a primeira aula é grátis! Quer agendar? Tenho hoje 20:00 (adulto) na Gladius ou quinta 20:00 (iniciante) em Vicente Pires.</div>
+          <div class="msg bot">Oss! 🥋 O plano anual sai por R$ 157,90 por mês, com treinos ilimitados (filho de aluno: R$ 100). Também temos mensal, trimestral e semestral. E a primeira aula é grátis! Quer agendar? Tenho hoje 20:30 (adulto avançado) ou quinta 20:00 (iniciante) em Vicente Pires.</div>
           <div class="msg me">Hoje 20:00</div>
           <div class="msg bot">✅ Agendado! Te mando o endereço e um lembrete às 18:00. Leve bermuda e camiseta. Até mais tarde!</div>
         </div><p class="muted" style="font-size:13px">Se a pergunta fugir do que ele sabe, o agente avisa o professor e passa a conversa.</p></div>
@@ -155,8 +155,8 @@ window.Admin = (function () {
 
   function grade() {
     return `<h1>Grade & unidades</h1><p class="muted">Alterou aqui → muda no site, no app e nas respostas do agente</p>
-      ${DB.unidades.map((u) => { const g = DB.grade.filter((x) => x.unidade === u.id); return `<div class="panel" style="margin-top:16px"><h3>${ic('pin', 18)} ${esc(u.nome)} ${u.status === 'em-breve' ? '<span class="chip warn">em construção</span>' : ''}<span class="muted" style="font-weight:500;font-size:13px;margin-left:auto">${esc(u.endereco)}</span></h3>
-        ${g.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Dia</th><th>Horário</th><th>Turma</th><th>Público</th><th></th></tr></thead><tbody>${g.map((x) => `<tr><td>${DIAS_LONGO[x.dia]}</td><td><b>${x.hora}${x.fim ? '–' + x.fim : ''}</b></td><td>${esc(x.turma)}</td><td>${x.nivel === 'infantil' ? '<span class="chip warn">Infantil</span>' : x.feminino ? '<span class="chip">Feminino</span>' : '<span class="chip">Adulto</span>'}${x.acesso ? ` <span class="chip ${x.acesso === 'aberto' ? 'ok' : 'danger'}">${x.acesso === 'aberto' ? 'Aberto' : 'Fechado'}</span>` : ''}</td><td><button class="btn btn-ghost btn-sm" data-edit>Editar</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Nenhuma turma cadastrada ainda.</p>'}
+      ${DB.unidades.filter((u) => u.status !== 'interna').map((u) => { const g = DB.grade.filter((x) => x.unidade === u.id); return `<div class="panel" style="margin-top:16px"><h3>${ic('pin', 18)} ${esc(u.nome)} ${u.status === 'em-breve' ? '<span class="chip warn">em construção</span>' : ''}<span class="muted" style="font-weight:500;font-size:13px;margin-left:auto">${esc(u.endereco)}</span></h3>
+        ${g.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Dia</th><th>Horário</th><th>Turma</th><th>Público</th><th></th></tr></thead><tbody>${g.map((x) => `<tr><td>${DIAS_LONGO[x.dia]}</td><td><b>${x.hora}${x.fim ? '–' + x.fim : ''}</b></td><td>${esc(x.turma)}</td><td>${x.nivel === 'infantil' ? '<span class="chip warn">Infantil</span>' : x.feminino ? '<span class="chip">Feminino</span>' : '<span class="chip">Adulto</span>'}${x.acesso ? ` <span class="chip ${x.acesso === 'aberto' ? 'ok' : 'danger'}">${x.acesso === 'aberto' ? 'Aberto' : 'Só convidados'}</span>` : ''}${x.obs ? `<div class="muted" style="font-size:12px;margin-top:4px">${esc(x.obs)}</div>` : ''}</td><td><button class="btn btn-ghost btn-sm" data-edit>Editar</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Nenhuma turma cadastrada ainda.</p>'}
         <button class="btn btn-ghost btn-sm" style="margin-top:10px" data-edit>+ Adicionar horário</button></div>`; }).join('')}`;
   }
 
@@ -177,7 +177,7 @@ window.Admin = (function () {
       <div class="panel"><div class="a-row" style="gap:10px;margin-bottom:12px;flex-wrap:wrap">
         <input id="busca" value="${esc(busca)}" placeholder="Buscar aluno…" style="flex:1;min-width:180px;background:var(--ink);border:1px solid var(--line);color:var(--cream);border-radius:10px;padding:10px 12px;font:inherit">
         <button class="btn btn-blue btn-sm" id="novo">+ Novo aluno</button></div>
-      <div class="al-filtros"><select id="al-un" aria-label="Filtrar por unidade">${opc('todas', 'Todas as unidades', fUnidade)}${DB.unidades.filter((u) => u.status === 'ativa').map((u) => opc(u.id, u.nome, fUnidade)).join('')}</select>
+      <div class="al-filtros"><select id="al-un" aria-label="Filtrar por unidade">${opc('todas', 'Todas as unidades', fUnidade)}${DB.unidades.filter((u) => u.status !== 'em-breve').map((u) => opc(u.id, u.nome, fUnidade)).join('')}</select>
         ${real ? `<select id="al-pub" aria-label="Filtrar por turma">${opc('todos', 'Adulto e Kids', fPublico)}${opc('adulto', 'Adulto', fPublico)}${opc('infantil', 'Kids', fPublico)}</select>` : ''}<span class="muted" id="al-total" style="align-self:center;font-size:14px">${l.length} na lista</span></div>
       <div class="table-wrap"><table class="t"><thead><tr><th>Aluno</th><th>Faixa</th>${real ? '<th>Turma</th><th>Unidade</th><th>Rosto</th>' : '<th>Aulas no grau</th><th>Unidade</th><th>Mensalidade</th>'}</tr></thead><tbody>
       ${l.map((a) => `<tr><td><div class="a-row" style="gap:10px"><div class="av" style="background:${corAv(a.nome)};width:30px;height:30px;font-size:11px">${iniciais(a.nome)}</div>${real ? `<button class="al-nome" data-editar="${a.id}">${esc(a.nome)}</button>` : esc(a.nome)}</div></td>
@@ -196,7 +196,7 @@ window.Admin = (function () {
       const c = Alunos.comparar(novos);
       modal(`<h3>📄 Conferir antes de importar</h3>
         <p><b>${novos.length} alunos</b> na planilha</p>
-        ${DB.unidades.filter((u) => u.status === 'ativa').map((u) => `<div class="pay-row"><span>${esc(u.nome)}</span><b>${n(u.id, 'adulto')} adultos · ${n(u.id, 'infantil')} kids</b></div>`).join('')}
+        ${DB.unidades.filter((u) => u.status !== 'em-breve').map((u) => `<div class="pay-row"><span>${esc(u.nome)}</span><b>${n(u.id, 'adulto')} adultos · ${n(u.id, 'infantil')} kids</b></div>`).join('')}
         <p class="a-muted">${c.novos} novo(s) · ${c.mudam} com faixa ou grau diferente${c.foraDaPlanilha ? ` · ${c.foraDaPlanilha} já cadastrado(s) que não estão na planilha (serão mantidos)` : ''}</p>
         ${avisos.length ? `<div class="ft-aviso"><b>Confira ${avisos.length === 1 ? 'esta linha' : 'estas linhas'}</b> (nada foi alterado):<ul style="margin:6px 0 0;padding-left:18px">${avisos.map((a) => `<li>Linha ${a.linha}: ${esc(a.texto)}</li>`).join('')}</ul></div>` : ''}
         <button class="btn btn-primary btn-block" id="al-ok" style="margin-top:12px">Importar neste aparelho</button>
@@ -217,7 +217,7 @@ window.Admin = (function () {
       <label for="ea-nome">Nome completo</label><input id="ea-nome" maxlength="120" value="${esc(a.nome)}" autocomplete="off">
       <label for="ea-faixa">Faixa</label><select id="ea-faixa">${a.faixa ? '' : opc('', 'A definir', '')}${[...DB.faixas.adulto, ...DB.faixas.infantil, ...DB.faixas.infantilMista].map((f) => opc(f.id, f.nome, a.faixa)).join('')}</select>
       <label for="ea-grau">Grau</label><select id="ea-grau">${a.grau === null ? opc('', 'A definir', '') : ''}${[...Array(Math.max(5, (a.grau || 0) + 1)).keys()].map((g) => opc(String(g), g + 'º grau', String(a.grau))).join('')}</select>
-      <label for="ea-un">Unidade</label><select id="ea-un">${DB.unidades.filter((u) => u.status === 'ativa').map((u) => opc(u.id, u.nome, a.unidade)).join('')}</select>
+      <label for="ea-un">Unidade</label><select id="ea-un">${DB.unidades.filter((u) => u.status !== 'em-breve').map((u) => opc(u.id, u.nome, a.unidade)).join('')}</select>
       <label for="ea-pub">Turma</label><select id="ea-pub">${opc('adulto', 'Adulto', a.publico)}${opc('infantil', 'Kids', a.publico)}</select>
       ${a.obs ? `<p class="a-muted">Observação da planilha: ${esc(a.obs)}</p>` : ''}
       ${id ? `<p class="a-muted" style="font-size:13px">${a.autoriza ? `Autorização do rosto registrada em ${new Date(a.autoriza).toLocaleDateString('pt-BR')}.` : 'Sem autorização para guardar o rosto.'}</p>` : ''}

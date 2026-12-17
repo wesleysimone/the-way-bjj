@@ -1,7 +1,7 @@
 /* Núcleo do protótipo: rotas, armazenamento, ícones, sugestões do professor,
  * agente de atendimento (simulado) e atualização automática do PWA. */
 (function () {
-  const VERSAO = '0.7.0';
+  const VERSAO = '0.8.0';
 
   // ---------- armazenamento seguro (localStorage pode falhar em aba anônima) ----------
   const store = {
@@ -279,16 +279,17 @@
         $$('#chat-quick button').forEach((x) => x.onclick = () => this.usuario(x.textContent));
       }, 650);
     },
-    usuario(txt) {
-      this.msg(txt, 'me');
+    usuario(txt, interno) {
+      if (!interno) this.msg(txt, 'me');
       const t = txt.toLowerCase();
       const p = this.passo;
       if (p === 'nome') { this.dados.nome = txt; this.passo = 'publico'; return this.bot(`Prazer, ${txt.split(' ')[0]}! A aula é para você (adulto) ou para uma criança?`, ['Para mim (adulto)', 'Para criança']); }
-      if (p === 'publico') { this.dados.publico = t.includes('cria') ? 'infantil' : 'adulto'; this.passo = 'unidade'; return this.bot('Qual unidade fica melhor para você?', DB.unidades.filter((u) => u.status === 'ativa').map((u) => u.nome)); }
+      if (p === 'publico') { this.dados.publico = t.includes('cria') ? 'infantil' : 'adulto'; const ativas = DB.unidades.filter((u) => u.status === 'ativa'); if (ativas.length === 1) { this.passo = 'unidade'; return this.usuario.call(this, ativas[0].nome, true); } this.passo = 'unidade'; return this.bot('Qual unidade fica melhor para você?', ativas.map((u) => u.nome)); }
       if (p === 'unidade') {
-        const u = DB.unidades.find((x) => t.includes(x.nome.toLowerCase().split(' ')[0])) || DB.unidades[0];
+        const ativas = DB.unidades.filter((x) => x.status === 'ativa');
+        const u = ativas.find((x) => t.includes(x.nome.toLowerCase().split(' ')[0])) || ativas[0];
         this.dados.unidade = u;
-        const op = DB.grade.filter((g) => g.unidade === u.id && g.nivel === this.dados.publico && g.acesso !== 'fechado' && !g.feminino && !/open|livre|drill/i.test(g.turma)).slice(0, 4);
+        const op = DB.grade.filter((g) => g.unidade === u.id && g.nivel === this.dados.publico && g.acesso !== 'convidados' && !g.feminino && !/open|livre|drill/i.test(g.turma)).slice(0, 4);
         const ops = op.map((g) => `${DIAS[g.dia]} ${g.hora} · ${g.turma}`);
         this.passo = 'horario';
         if (!ops.length) return this.bot(`Os horários dessa turma em ${u.nome} ainda estão sendo confirmados. Posso deixar anotado e o professor combina com você?`, ['Horário a combinar']);
@@ -309,12 +310,12 @@
       if (t.includes('experimental') || t.includes('agendar') || t.includes('aula grátis')) { this.passo = 'nome'; return this.bot('Bora treinar! 💪 A primeira aula é por nossa conta.\nQual é o seu nome?'); }
       if (t.includes('hor') || t.includes('grade')) {
         const hoje = new Date().getDay() || 1;
-        const l = DB.grade.filter((g) => g.dia === hoje).map((g) => `• ${g.hora} — ${g.turma}${g.acesso === 'fechado' ? ' (fechado)' : ''} (${unidade(g.unidade).nome})`).join('\n');
-        return this.bot(`Hoje (${DIAS_LONGO[hoje]}):\n${l || 'sem aulas'}\n\nA grade completa está no site, filtrando por unidade.`, ['Aula experimental', 'Valores']);
+        const l = DB.grade.filter((g) => g.dia === hoje).map((g) => `• ${g.hora} — ${g.turma}${g.acesso === 'convidados' ? ' (só convidados: marrom e preta)' : ''}`).join('\n');
+        return this.bot(`Hoje (${DIAS_LONGO[hoje]}) em Vicente Pires:\n${l || 'sem aulas'}\n\nA grade completa está no site.`, ['Aula experimental', 'Valores']);
       }
-      if (t.includes('valor') || t.includes('preço') || t.includes('preco') || t.includes('plano') || t.includes('quanto')) return this.bot(`Plano anual: ${brl(DB.precos.anual)}/mês.\nPlano mensal: ${brl(DB.precos.mensal)}/mês.\nFilho de aluno: ${brl(DB.precos.dependente)}/mês.\nPlano família: valor com o professor.\nTreinos ilimitados na grade.\nPagamento por Pix direto no app, com confirmação automática.`, ['Aula experimental', 'Onde fica?']);
-      if (t.includes('onde') || t.includes('endere') || t.includes('local')) return this.bot(DB.unidades.map((u) => `📍 ${u.nome}: ${u.endereco}`).join('\n'), ['Aula experimental', 'Horários']);
-      if (t.includes('infantil') || t.includes('criança') || t.includes('filho')) return this.bot('Temos turmas infantis em Vicente Pires (seg e qua 19:15, sex 18:15) e na Gladius (ter e qui 19:00). Trabalhamos disciplina, coordenação e respeito, com graduação infantil. Quer agendar uma aula experimental para a criança?', ['Aula experimental', 'Valores']);
+      if (t.includes('valor') || t.includes('preço') || t.includes('preco') || t.includes('plano') || t.includes('quanto')) return this.bot(`Plano anual: ${brl(DB.precos.anual)}/mês.\n${DB.outrosPlanos}\nFilho de aluno: ${brl(DB.precos.dependente)}/mês.\nPlano família: valor com o professor.\nTreinos ilimitados na grade.\nPagamento por Pix direto no app, com confirmação automática.`, ['Aula experimental', 'Onde fica?']);
+      if (t.includes('onde') || t.includes('endere') || t.includes('local')) return this.bot(DB.unidades.filter((u) => u.status !== 'interna').map((u) => `📍 ${u.nome}: ${u.endereco}`).join('\n'), ['Aula experimental', 'Horários']);
+      if (t.includes('infantil') || t.includes('criança') || t.includes('filho')) return this.bot('Temos turmas infantis em Vicente Pires: segunda e quarta 19:15 e sexta 18:15. Trabalhamos disciplina, coordenação e respeito, com graduação infantil. Quer agendar uma aula experimental para a criança?', ['Aula experimental', 'Valores']);
       return this.bot('Entendi! Na versão real, eu (a IA) respondo qualquer dúvida com base nas informações da escola, e passo para o professor quando precisar. Posso ajudar com:', ['Aula experimental', 'Horários', 'Valores', 'Onde fica?']);
     }
   };
@@ -357,7 +358,7 @@
 
   function start() {
     // agendamentos salvos neste aparelho em unidade que não existe mais (ex.: Hammer)
-    const ags = store.get('agendados', []), validos = ags.filter((a) => DB.unidades.some((u) => String(a.k).endsWith('|' + u.id)));
+    const ags = store.get('agendados', []), validos = ags.filter((a) => DB.unidades.some((u) => u.status === 'ativa' && String(a.k).endsWith('|' + u.id)));
     if (validos.length !== ags.length) store.set('agendados', validos);
     pwa();
     window.addEventListener('hashchange', render);

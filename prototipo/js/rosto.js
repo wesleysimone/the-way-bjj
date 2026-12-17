@@ -213,7 +213,7 @@ window.Rosto = (function () {
   function fotoDaTurma(opcoes = {}) {
     const { agendados = [], aoConfirmar, arquivo } = opcoes;
     const real = Alunos.real();
-    const unidades = DB.unidades.filter((u) => u.status === 'ativa');
+    const unidades = DB.unidades.filter((u) => u.status !== 'em-breve');
     let unidade = store.get('foto-unidade', 'vp');
     if (!unidades.some((u) => u.id === unidade)) unidade = unidades[0].id;
     modal(`
@@ -386,7 +386,7 @@ window.Rosto = (function () {
         corpo.innerHTML = `
           ${sug ? `<button type="button" class="btn btn-ok btn-block" id="qe-sug">É ${esc(sug)}</button>` : ''}
           <input id="qe-busca" placeholder="🔍 Digite o nome" autocomplete="off" aria-label="Buscar pelo nome">
-          ${real ? `<div class="qe-filtros">${[...DB.unidades.filter((u) => u.status === 'ativa').map((u) => [u.id, u.nome.replace(' Fight Club', '')]), ['todas', 'Todas']].map(([id, n]) => `<button type="button" data-qe-un="${id}" class="${id === filtro ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>` : ''}
+          ${real ? `<div class="qe-filtros">${[...DB.unidades.filter((u) => u.status !== 'em-breve').map((u) => [u.id, u.nome.replace(' Fight Club', '')]), ['todas', 'Todas']].map(([id, n]) => `<button type="button" data-qe-un="${id}" class="${id === filtro ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>` : ''}
           <div class="qe-lista" id="qe-lista"></div>
           <div class="qe-outros"><button type="button" class="btn btn-ghost btn-sm" id="qe-prof" ${usados.has(PROFESSOR) ? 'disabled' : ''}>👊 Professor</button><button type="button" class="btn btn-ghost btn-sm" id="qe-vis">🙋 Visitante</button><button type="button" class="btn btn-ghost btn-sm" id="qe-ign">Não é aluno / ignorar</button>${proximo ? '<button type="button" class="btn btn-ghost btn-sm" id="qe-pular">Pular →</button>' : ''}</div>`;
         const busca = $('#qe-busca', corpo);

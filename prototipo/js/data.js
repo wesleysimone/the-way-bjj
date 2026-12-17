@@ -12,53 +12,49 @@ window.DB = {
   },
 
   unidades: [
-    // "mapa" = texto que o Google Maps procura. Enquanto o endereço não é confirmado, procura pelo nome do local.
-    { id: 'gladius', nome: 'Gladius Fight Club', insta: '@gladiusfightclub', endereco: 'Endereço a confirmar', mapa: 'Gladius Fight Club, Brasília - DF', status: 'ativa' },
+    // "mapa" = texto que o Google Maps procura.
     { id: 'vp', nome: 'Vicente Pires', insta: '@thewaybjj', endereco: 'Rua 3, Vicente Pires — Brasília/DF (número a confirmar)', mapa: 'Rua 3, Vicente Pires, Brasília - DF', status: 'ativa' },
-    { id: 'samambaia', nome: 'THE WAY Samambaia', insta: '@thewaybjj', endereco: 'Sede própria — em construção', status: 'em-breve' }
+    { id: 'samambaia', nome: 'THE WAY Samambaia', insta: '@thewaybjj', endereco: 'Sede própria — em construção', status: 'em-breve' },
+    // Gladius saiu do site a pedido da escola (17/12/2026). Fica só no painel, para os alunos que vieram da planilha.
+    { id: 'gladius', nome: 'Gladius Fight Club', insta: '@gladiusfightclub', endereco: 'Fora do site', status: 'interna' }
   ],
 
-  // Grade real enviada pela equipe de testes (sugestões #001 Vicente Pires e #003 Gladius, 16/12/2026).
-  // dia: 1=segunda ... 6=sábado · acesso: 'aberto' | 'fechado' (como veio na sugestão) · fim: horário de término, quando informado
+  // Grade real de Vicente Pires (sugestão #001, 16/12/2026). A da Gladius saiu do site em 17/12/2026.
+  // dia: 1=segunda ... 6=sábado · acesso: 'aberto' | 'convidados' (treino de marrom e preta, só com convite dos senseis;
+  // o agente nunca marca aula experimental nele) · fim: horário de término, quando informado
   grade: [
     { dia: 1, hora: '06:00', turma: 'Adulto', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
-    { dia: 1, hora: '12:00', turma: 'Adulto', nivel: 'adulto', unidade: 'vp', acesso: 'fechado' },
+    { dia: 1, hora: '12:00', turma: 'Adulto', nivel: 'adulto', unidade: 'vp', acesso: 'convidados', obs: 'Faixas marrom e preta · a convite dos senseis' },
     { dia: 1, hora: '16:30', turma: 'Drill', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
     { dia: 1, hora: '19:15', turma: 'Infantil', nivel: 'infantil', unidade: 'vp' },
-    { dia: 1, hora: '20:00', turma: 'Adulto', nivel: 'adulto', unidade: 'gladius' },
     { dia: 1, hora: '20:30', turma: 'Adulto avançado', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
     { dia: 2, hora: '08:30', turma: 'No-Gi', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
     { dia: 2, hora: '17:30', fim: '18:30', turma: 'Feminino', nivel: 'adulto', unidade: 'vp', feminino: true },
     { dia: 2, hora: '19:00', turma: 'Open Mat adulto', nivel: 'adulto', unidade: 'vp' },
-    { dia: 2, hora: '19:00', turma: 'Infantil', nivel: 'infantil', unidade: 'gladius' },
     { dia: 2, hora: '20:00', turma: 'Adulto iniciante', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
-    { dia: 2, hora: '20:00', turma: 'Adulto', nivel: 'adulto', unidade: 'gladius' },
     { dia: 3, hora: '06:00', turma: 'Adulto', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
-    { dia: 3, hora: '12:00', turma: 'Adulto', nivel: 'adulto', unidade: 'vp', acesso: 'fechado' },
+    { dia: 3, hora: '12:00', turma: 'Adulto', nivel: 'adulto', unidade: 'vp', acesso: 'convidados', obs: 'Faixas marrom e preta · a convite dos senseis' },
     { dia: 3, hora: '16:30', turma: 'Drill', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
     { dia: 3, hora: '19:15', turma: 'Infantil', nivel: 'infantil', unidade: 'vp' },
-    { dia: 3, hora: '20:00', turma: 'Adulto', nivel: 'adulto', unidade: 'gladius' },
     { dia: 3, hora: '20:30', turma: 'Adulto avançado', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
     { dia: 4, hora: '08:30', turma: 'No-Gi', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
     { dia: 4, hora: '17:30', fim: '18:30', turma: 'Feminino', nivel: 'adulto', unidade: 'vp', feminino: true },
     { dia: 4, hora: '19:00', turma: 'Open Mat adulto', nivel: 'adulto', unidade: 'vp' },
-    { dia: 4, hora: '19:00', turma: 'Infantil', nivel: 'infantil', unidade: 'gladius' },
     { dia: 4, hora: '20:00', turma: 'Adulto iniciante', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
-    { dia: 4, hora: '20:00', turma: 'Adulto', nivel: 'adulto', unidade: 'gladius' },
     { dia: 5, hora: '06:00', turma: 'Open Mat', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' },
-    { dia: 5, hora: '12:00', turma: 'Adulto', nivel: 'adulto', unidade: 'vp', acesso: 'fechado' },
+    { dia: 5, hora: '12:00', turma: 'Adulto', nivel: 'adulto', unidade: 'vp', acesso: 'convidados', obs: 'Faixas marrom e preta · a convite dos senseis' },
     { dia: 5, hora: '18:15', turma: 'Infantil', nivel: 'infantil', unidade: 'vp' },
     { dia: 5, hora: '19:30', turma: 'Open Mat (aberto a convidados)', nivel: 'adulto', unidade: 'vp', acesso: 'aberto' }
   ],
 
   planos: [
     { id: 'anual', nome: 'Plano anual', preco: 157.9, periodo: '/mês', itens: ['Compromisso de 12 meses', 'Treinos ilimitados na grade', 'App com agenda, check-in e evolução', 'Pix com baixa automática'], destaque: true },
-    { id: 'mensal', nome: 'Plano mensal', preco: 257.9, periodo: '/mês', itens: ['Sem fidelidade', 'Treinos ilimitados na grade', 'App com agenda, check-in e evolução'] },
     { id: 'familia', nome: 'Plano família', preco: null, periodo: '/mês', itens: ['Para mais de uma pessoa da família', 'Uma mensalidade só', 'Valores a confirmar com o professor'] },
     { id: 'dependente', nome: 'Filho de aluno', preco: 100, periodo: '/mês por filho', itens: ['Valor especial para filhos de aluno', 'Pais acompanham tudo no app'] }
   ],
-  // Sugestão #005 (16/12/2026): anual R$ 157,90/mês, mensal R$ 257,90, filho de aluno mantido em R$ 100, plano família sem valor ainda.
-  precos: { adulto: 157.9, anual: 157.9, mensal: 257.9, dependente: 100 },
+  // 17/12/2026: o site mostra só o anual (R$ 157,90/mês). Mensal, trimestral e semestral existem, mas são explicados no atendimento.
+  outrosPlanos: 'Também temos os planos mensal, trimestral e semestral. Fale com a gente e explicamos cada um.',
+  precos: { adulto: 157.9, anual: 157.9, dependente: 100 },
 
   // Sugestão #007: aba de modalidades. Horários do Muay Thai a confirmar.
   modalidades: [
@@ -141,26 +137,26 @@ window.DB = {
   alunos: [
     ['Ana Beatriz Souza', 'azul', 2, 41, 'em-dia', 'vp'],
     ['Breno Exemplo Lima', 'branca', 4, 44, 'em-dia', 'vp'],
-    ['Carlos Eduardo Reis', 'roxa', 1, 12, 'atrasado', 'gladius'],
+    ['Carlos Eduardo Reis', 'roxa', 1, 12, 'atrasado', 'vp'],
     ['Daniela Ferreira', 'branca', 2, 30, 'em-dia', 'vp'],
     ['Eduardo Matos', 'azul', 0, 8, 'em-dia', 'vp'],
-    ['Fernanda Rocha', 'branca', 3, 45, 'em-dia', 'gladius'],
+    ['Fernanda Rocha', 'branca', 3, 45, 'em-dia', 'vp'],
     ['Gabriel Nunes', 'branca', 0, 5, 'experimental', 'vp'],
     ['Helena Castro', 'marrom', 2, 20, 'em-dia', 'vp'],
     ['Igor Almeida', 'azul', 3, 39, 'atrasado', 'vp'],
     ['João Pedro Silva', 'branca', 1, 22, 'em-dia', 'vp'],
-    ['Larissa Monteiro', 'branca', 4, 46, 'em-dia', 'gladius'],
+    ['Larissa Monteiro', 'branca', 4, 46, 'em-dia', 'vp'],
     ['Marcos Vinícius', 'preta', 1, 3, 'em-dia', 'vp'],
     ['Natália Gomes', 'branca', 0, 14, 'em-dia', 'vp'],
-    ['Otávio Ribeiro', 'azul', 1, 27, 'em-dia', 'gladius'],
+    ['Otávio Ribeiro', 'azul', 1, 27, 'em-dia', 'vp'],
     ['Paula Cristina', 'roxa', 3, 33, 'em-dia', 'vp'],
     ['Rafael Teixeira', 'branca', 2, 18, 'atrasado', 'vp']
   ].map(([nome, faixa, grau, aulas, status, unidade], i) => ({ id: i + 1, nome, faixa, grau, aulas, status, unidade })),
 
   experimentais: [
     { nome: 'Lucas Martins', idade: 'Adulto', quando: 'Qui 20:30 · Vicente Pires', origem: 'Site', status: 'confirmado' },
-    { nome: 'Sofia (8 anos) — resp. Juliana', idade: 'Infantil', quando: 'Sex 19:15 · Gladius', origem: 'WhatsApp (agente)', status: 'lembrete enviado' },
-    { nome: 'Thiago Pereira', idade: 'Adulto', quando: 'Ter 19:15 · Gladius', origem: 'Instagram (agente)', status: 'compareceu' }
+    { nome: 'Sofia (8 anos) — resp. Juliana', idade: 'Infantil', quando: 'Sex 19:15 · Vicente Pires', origem: 'WhatsApp (agente)', status: 'lembrete enviado' },
+    { nome: 'Thiago Pereira', idade: 'Adulto', quando: 'Ter 19:15 · Vicente Pires', origem: 'Instagram (agente)', status: 'compareceu' }
   ],
 
   automacoes: [

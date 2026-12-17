@@ -137,25 +137,29 @@ window.Testes = (function () {
       const ativas = DB.unidades.filter((u) => u.status === 'ativa').length;
       h.ok(links.length === ativas, `Esperava ${ativas} unidades com Como chegar (achei ${links.length})`);
       h.ok(links.every((a) => a.href.startsWith('https://www.google.com/maps/dir/')), 'Esperava links de rota do Google Maps'); } },
-    { modulo: 'Horários', nome: 'Filtro por unidade (Gladius)', async fn(h) {
-      await h.ir('#/site/grade', 'Horários');
-      await h.clicar('#f-unid [data-u="gladius"]', 'Gladius');
-      const unidades = $$('#grade-box .slot small').map((s) => s.textContent);
-      h.ok(unidades.length > 0 && unidades.every((u) => u === 'Gladius Fight Club'), 'Esperava só horários da Gladius');
-      await h.clicar('#f-unid [data-u="todas"]', 'Todas as unidades'); } },
+    { modulo: 'Unidades', nome: 'Gladius fora do site, da grade e do agente', async fn(h) {
+      for (const r of ['#/site/unidades', '#/site/grade', '#/app/agenda']) { await h.ir(r, r); h.ok(!/gladius/i.test($('#root').innerText), `Esperava ${r} sem Gladius`); }
+      h.ok(!DB.grade.some((g) => g.unidade === 'gladius'), 'Esperava a grade sem horários da Gladius'); } },
     { modulo: 'Horários', nome: 'Filtro só turmas infantis', async fn(h) {
       await h.ir('#/site/grade', 'Horários');
       await h.clicar('#f-pub [data-p="infantil"]', 'Infantil');
       const slots = $$('#grade-box .slot'); h.ok(slots.length > 0 && slots.every((s) => s.classList.contains('infantil')), 'Esperava só turmas infantis');
       await h.clicar('#f-pub [data-p="todos"]', 'Todos'); } },
-    { modulo: 'Planos', nome: 'Valores aparecem (anual, mensal, família e filho)', async fn(h) {
+    { modulo: 'Planos', nome: 'Só o anual com valor; mensal, trimestral e semestral citados', async fn(h) {
       await h.ir('#/site/planos', 'Planos'); await h.ver('#planos .preco', 'preços');
-      const t = h.texto('#planos'); h.ok(/157,90/.test(t) && /257,90/.test(t) && /R\$\s*100/.test(t) && /família/i.test(t), 'Esperava ver R$ 157,90, R$ 257,90, R$ 100 e o plano família'); } },
-    { modulo: 'Horários', nome: 'Grade real: aberto/fechado e turma feminina', async fn(h) {
+      const t = h.texto('#planos'); h.ok(/157,90/.test(t) && !/257,90/.test(t) && /R\$\s*100/.test(t) && /família/i.test(t), 'Esperava R$ 157,90, R$ 100 e o plano família, sem o mensal de R$ 257,90');
+      h.ok(/mensal, trimestral e semestral/.test(t) && !$$('#planos .plano h3').some((x) => /mensal/i.test(x.textContent)), 'Esperava a frase dos demais planos e nenhum cartão de plano mensal'); } },
+    { modulo: 'Horários', nome: 'Grade real: aberto, só convidados e turma feminina', async fn(h) {
       await h.ir('#/site/grade', 'Horários'); await h.clicar('#f-pub [data-p="feminino"]', 'Feminino');
       const slots = $$('#grade-box .slot'); h.ok(slots.length === 2 && slots.every((s) => /17:30/.test(s.innerText) && /18:30/.test(s.innerText)), 'Esperava o Feminino às 17:30 (até 18:30) na terça e na quinta');
       await h.clicar('#f-pub [data-p="todos"]', 'Todos');
-      h.ok($$('#grade-box .acesso.fechado').length === 3 && $$('#grade-box .acesso.aberto').length >= 10, 'Esperava as aulas marcadas como Aberto e Fechado'); } },
+      const conv = $$('#grade-box .acesso.convidados'); h.ok(conv.length === 3 && conv.every((c) => /12:00/.test(c.closest('.slot').innerText) && /marrom e preta/.test(c.closest('.slot').innerText)), 'Esperava as 3 aulas das 12:00 como “Só convidados” (marrom e preta)');
+      h.ok($$('#grade-box .acesso.aberto').length >= 10, 'Esperava as aulas abertas marcadas'); } },
+    { modulo: 'Aula experimental', nome: 'Agente não oferece treino só para convidados', async fn(h) {
+      await h.ir('#/', 'o site'); await h.clicar('[data-exp]', 'Agendar aula experimental grátis'); await h.achar('#chat-body'); await h.esperar(1300);
+      for (const [fala, esp] of [['Teste Convidados', 900], ['Para mim (adulto)', 1100]]) { h.passo(`Respondendo ao assistente: “${fala}”`); App.Agente.usuario(fala); await h.esperar(esp); }
+      const ops = $$('#chat-quick button').map((b) => b.textContent); h.ok(ops.length > 0 && !ops.some((o) => /12:00/.test(o)), 'Esperava horários sem o treino das 12:00 (só convidados)');
+      App.Agente.passo = null; App.Agente.toggle(false); } },
     { modulo: 'Modalidades', nome: 'Modalidades com Muay Thai', async fn(h) {
       await h.ir('#/site/modalidades', 'Modalidades'); await h.ver('#modalidades .card', 'modalidades');
       h.ok(/Muay Thai/.test(h.texto('#modalidades')), 'Esperava o Muay Thai na lista'); } },
@@ -166,7 +170,7 @@ window.Testes = (function () {
       await h.ir('#/', 'o site'); const antes = store.get('experimentais', []).length;
       await h.clicar('[data-exp]', 'Agendar aula experimental grátis');
       await h.achar('#chat-body'); await h.esperar(1300);
-      for (const [fala, esp] of [['Teste Automático', 900], ['Para mim (adulto)', 900], ['Gladius Fight Club', 1000]]) { h.passo(`Respondendo ao assistente: “${fala}”`); App.Agente.usuario(fala); await h.esperar(esp); }
+      for (const [fala, esp] of [['Teste Automático', 900], ['Para mim (adulto)', 1100]]) { h.passo(`Respondendo ao assistente: “${fala}”`); App.Agente.usuario(fala); await h.esperar(esp); }
       const op = await h.achar('#chat-quick button'); await h.clicar(op, op.textContent);
       await h.esperar(900); h.passo('Informando o WhatsApp'); App.Agente.usuario('61 90000-0000'); await h.esperar(1100);
       h.ok(/AGENDADA/.test(h.texto('#chat-body')), 'Esperava a confirmação “Aula experimental AGENDADA”');
@@ -182,7 +186,6 @@ window.Testes = (function () {
       h.ok(/Faixa .+ grau/.test(h.texto('.belt-card')), 'Esperava faixa e grau'); } },
     { modulo: 'Agendamentos', nome: 'Agendar uma aula na agenda', async fn(h) {
       await h.ir('#/app/agenda', 'App › Agenda');
-      await h.clicar('.seg [data-un="todas"]', 'Todas as unidades');
       for (let i = 0; i < 7 && !$('.class-item [data-k]'); i++) await h.clicar(`[data-dia="${i}"]`, 'outro dia');
       const b = await h.achar('.class-item [data-k]:not(.ok)'); const k = b.dataset.k;
       await h.clicar(b, 'Agendar');

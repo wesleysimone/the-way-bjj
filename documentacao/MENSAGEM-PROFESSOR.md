@@ -32,7 +32,7 @@ O que eu mais queria que você testasse:
 Para eu montar a versão de verdade, preciso destas respostas (pode ser por áudio):
 
 *1. Valores*
-• Hoje está assim: *plano anual R$ 157,90/mês*, *plano mensal R$ 257,90/mês* e filho de aluno *R$ 100/mês*. Está certo?
+• Hoje está assim: o site mostra só o *plano anual R$ 157,90/mês*, filho de aluno *R$ 100/mês* e plano família (valor a definir). Mensal, trimestral e semestral são explicados no atendimento. Está certo?
 • *Plano família:* quanto custa e quem entra nele?
 • O R$ 100 vale para *qualquer filho de aluno*? E de 2 filhos em diante?
 • Quanto custa a criança que *não* tem pai/mãe treinando? Tem matrícula? Aula avulsa?
@@ -43,7 +43,7 @@ Para eu montar a versão de verdade, preciso destas respostas (pode ser por áud
 Para *cada unidade*, me mande:
 • O *endereço completo* (rua/quadra, número, bairro, cidade, CEP)
 • A *localização do WhatsApp* (📎 › Localização › enviar a localização atual, estando lá)
-• Nome que quer usar no site: Gladius Fight Club, Vicente Pires…
+• Nome que quer usar no site: Vicente Pires…
 • Vicente Pires está como *Rua 3*: qual o número e o complemento?
 • Previsão de inauguração da sede de Samambaia
 
